@@ -1,0 +1,1136 @@
+/*
+ * 小妆匣 · 像素田园「东篱下」边框层（聊天页样板）
+ *
+ * 只用 HTML 选 [html[data-theme="dongli"]] 下的规则，不碰微风岛那套（dongsen）。
+ * 方角、深棕描边、硬投影、有限色；图走 themes/ 目录（installer 会把 assets/skin 里的图和字一起拷过去）。
+ * 字体在 dongli.css 里声明（DongliPixel = 缝合像素字体 12px）。
+ */
+
+html[data-theme="dongli"] {
+    /* 宿主底色也在这里再钉一遍（热更新即时生效；主题 css 那个 link 要刷新页面才重读） */
+    --bg: #F8F0DC;
+    --bg-card: #FEF9ED;
+    --sidebar-bg: #F2E8CE;
+    --dl-ink: #3A2414;
+    --dl-ink-2: #5B3D23;
+    --dl-muted: #7B5F3F;
+    --dl-cream: #F9F1DD;
+    --dl-paper: #FEF9ED;
+    --dl-paper-2: #F8EFDC;
+    --dl-green: #6C9A3E;
+    --dl-green-d: #45672A;
+    --dl-green-l: #D6E6A2;
+    --dl-wheat: #E8BD55;
+    --dl-wood: #B27A44;
+    --dl-wood-d: #6C4524;
+    --dl-shadow: rgba(58, 36, 20, .26);
+    /* 聊天页输入框上方的农场小景整体缩放（2026-12-22：作者觉得原 100% 有点太大，缩到 88%）。 */
+    --dl-farm-scale: 0.88;
+    --dl-btn-stop-sign: url("data:image/png;base64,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");
+    /* 壁纸与遮罩可调（2026-12-18）：默认值为原来固定的底图与奶油薄雾；
+       /api/css 里的「小妆匣日常设置 · dongli」会在同选择器上按聊天/Code 页写 --dl-wall / --dl-veil / --dl-side-veil。 */
+    --dl-wall: url("themes/dongli-wallpaper.png");
+    --dl-veil: rgba(253, 249, 238, .78);
+    --dl-side-veil: rgba(252, 247, 232, .86);
+}
+
+/* ── 背景：暖奶油底 + 像素农场小图标平铺 ────────────────── */
+html[data-theme="dongli"] {
+    background-color: #F7EED9 !important;
+    background-image:
+        linear-gradient(var(--dl-veil), var(--dl-veil)),
+        var(--dl-wall) !important;
+    background-size: cover, cover !important;
+    background-position: center center, center center !important;
+    background-repeat: no-repeat, no-repeat !important;
+    background-attachment: fixed, fixed !important;
+}
+html[data-theme="dongli"] body {
+    background-color: transparent !important;
+    background-image: none !important;
+}
+/* 新宿主（1.6.73）的 root 容器自己铺了一层 var(--bg) 的不透明底，把根上的壁纸盖住了；
+   东篱下要让壁纸透上来，把它那层底撤掉。 */
+html[data-theme="dongli"] #react-root > *,
+html[data-theme="dongli"] #react-root > * > div {
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+/* ── 侧栏 ───────────────────────────────────────────────
+   图案与右边框铺在整个侧栏容器（:has(> _fpSidebarHost_) 那层，含顶部条与底部用户栏）上，
+   不再只贴在中间的 _fpSidebarHost_ 上：之前边框只到一半，顶部/底部断开很难看。 */
+html[data-theme="dongli"] :has(> [class*="_fpSidebarHost_"]) {
+    background-color: #F3E9D2 !important;
+    background-image:
+        linear-gradient(var(--dl-side-veil), var(--dl-side-veil)),
+        var(--dl-wall) !important;
+    background-size: cover, cover !important;
+    background-position: center center, center center !important;
+    background-repeat: no-repeat, no-repeat !important;
+    background-attachment: fixed, fixed !important;
+    border: 2px solid var(--dl-ink) !important;
+    border-radius: 0 !important;
+}
+html[data-theme="dongli"] [class*="_fpSidebarHost_"] {
+    position: relative;
+    background-color: transparent !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+}
+html[data-theme="dongli"] .sidebar {
+    background-color: transparent !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+}
+html[data-theme="dongli"] [class*="_sessionItem_"] {
+    border-radius: 0 !important;
+}
+html[data-theme="dongli"] [class*="_sessionItem_"]:hover {
+    background-color: rgba(252, 243, 216, 0.72) !important;
+}
+html[data-theme="dongli"] [class*="_sessionItemActive_"] {
+    background-color: var(--dl-green-l) !important;
+    box-shadow: inset 0 0 0 2px var(--dl-ink), 2px 2px 0 var(--dl-shadow) !important;
+}
+html[data-theme="dongli"] [class*="_sessionItemTitle_"] * {
+    color: var(--dl-ink) !important;
+}
+html[data-theme="dongli"] [class*="_sessionItemMeta_"],
+html[data-theme="dongli"] [class*="_sessionItemMeta_"] * {
+    color: var(--dl-ink-2) !important;
+    opacity: 1 !important;
+}
+html[data-theme="dongli"] [class*="_sessionSectionTitle_"],
+html[data-theme="dongli"] [class*="_sessionSectionTitleMain_"] {
+    color: var(--dl-ink-2) !important;
+}
+html[data-theme="dongli"] [class*="_sessionSectionTitle_"] {
+    border-bottom: 2px solid rgba(108, 69, 36, .22) !important;
+}
+html[data-theme="dongli"] [class*="_sessionSearchBox_"] {
+    background-color: var(--dl-paper) !important;
+    background-image: none !important;
+    border: 2px solid var(--dl-ink-2) !important;
+    border-radius: 0 !important;
+    box-shadow: inset 2px 2px 0 rgba(91, 61, 35, .12) !important;
+}
+html[data-theme="dongli"] [class*="_sessionSearchInput_"] * {
+    color: var(--dl-ink) !important;
+}
+html[data-theme="dongli"] [class*="_fpPrimaryAgentName_"] * {
+    color: var(--dl-green-d) !important;
+}
+html[data-theme="dongli"] [class*="_fpUserBar_"] {
+    background-color: rgba(252, 243, 216, 0.55) !important;
+    border-top: 2px solid rgba(108, 69, 36, .28) !important;
+}
+html[data-theme="dongli"] [class*="_fpUserIconBtn_"],
+html[data-theme="dongli"] [class*="_iconButton_"] {
+    background-color: var(--dl-paper-2) !important;
+    border: 2px solid var(--dl-ink-2) !important;
+    border-radius: 0 !important;
+    box-shadow: inset 0 2px 0 #fff3cf, 2px 2px 0 rgba(58, 36, 20, .16) !important;
+}
+html[data-theme="dongli"] [class*="_chalkboardPageDotPill_"] {
+    background-color: var(--dl-green-l) !important;
+    background-image: none !important;
+    border: 2px solid var(--dl-ink) !important;
+    border-radius: 0 !important;
+    box-shadow: 2px 2px 0 var(--dl-shadow) !important;
+}
+html[data-theme="dongli"] [class*="_chalkboardPageDotPill_"] * {
+    color: var(--dl-ink) !important;
+}
+
+/* ── 顶栏：生图的像素木牌底板（麦穗在左、向日葵在右），中段平铺、两端整块 ──
+   木牌背景挂在标题栈（chatTitleStack）上：它宽度 fit-content，木牌刚好包住标题；
+   chatTitleBar 本身高度是写死的，撑不开（之前把背景挂它上面，木牌会掉到标题下面去）。 */
+html[data-theme="dongli"] [class*="_chatTitleStack_"] {
+    min-height: 36px;
+    padding: 0 56px;
+    align-items: center !important;
+    background-color: transparent !important;
+    background-image:
+        url("themes/dongli-title-left.png"),
+        url("themes/dongli-title-right.png"),
+        url("themes/dongli-title-mid.png") !important;
+    background-position: left center, right center, 47px center !important;
+    background-size: auto 100%, auto 100%, calc(100% - 94px) 100% !important;
+    background-repeat: no-repeat, no-repeat, no-repeat !important;
+}
+html[data-theme="dongli"] [class*="_chatTitleText_"] {
+    color: var(--dl-ink) !important;
+}
+html[data-theme="dongli"] [class*="_chatTitleStatus_"] {
+    color: var(--dl-ink-2) !important;
+    opacity: 1 !important;
+}
+
+/* ── 消息：我的消息 = 草绿纸卡，伙伴消息 = 奶油纸卡 ─────── */
+html[data-theme="dongli"] [class*="_messageUser_"] {
+    position: relative !important;
+    background: var(--dl-green-l) !important;
+    border: 2px solid var(--dl-ink) !important;
+    border-radius: 0 !important;
+    box-shadow: inset 0 2px 0 #F2F8D8, inset 0 -2px 0 rgba(69, 103, 42, .28), 4px 4px 0 var(--dl-shadow) !important;
+    padding: 7px 12px !important;
+}
+html[data-theme="dongli"] [class*="_messageUser_"]::before,
+html[data-theme="dongli"] [class*="_messageUser_"]::after {
+    content: none !important;
+}
+/* 伙伴消息的纸卡套在正文（.md-content）上，不套整个 messageAssistant 容器：
+   那个容器里还装折叠条、表情包卡片、MOOD 块，套上去等于给它们又加一圈外框。 */
+html[data-theme="dongli"] [class*="_messageAssistant_"] .md-content {
+    background: var(--dl-paper) !important;
+    border: 2px solid var(--dl-ink) !important;
+    border-radius: 0 !important;
+    box-shadow: inset 0 2px 0 #FFF9E6, 4px 4px 0 var(--dl-shadow) !important;
+    padding: 8px 13px !important;
+}
+
+/* 头像：方框 + 深棕描边 */
+html[data-theme="dongli"] [class*="_avatarRow_"] {
+    position: relative;
+}
+html[data-theme="dongli"] [class*="_avatarRow_"]::after {
+    content: "";
+    position: absolute;
+    left: -4px;
+    top: -4px;
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--dl-ink);
+    box-shadow: 2px 2px 0 var(--dl-shadow);
+    pointer-events: none;
+    z-index: 2;
+    background-image: none !important;
+}
+html[data-theme="dongli"] [class*="_avatar_"] {
+    border-radius: 0 !important;
+}
+html[data-theme="dongli"] [class*="_avatar_"] img,
+html[data-theme="dongli"] [class*="_avatarRow_"] img {
+    border-radius: 0 !important;
+    image-rendering: pixelated;
+}
+
+/* 思考 / 工具折叠条：米黄纸条 + 木色竖线 */
+html[data-theme="dongli"] [class*="_foldMessage_"] [class*="_surface_"],
+html[data-theme="dongli"] [class*="_processFoldSurface_"] {
+    background-color: var(--dl-paper-2) !important;
+    border: 2px solid var(--dl-ink-2) !important;
+    border-left: 6px solid var(--dl-wood) !important;
+    border-radius: 0 !important;
+    box-shadow: 2px 2px 0 rgba(58, 36, 20, .14) !important;
+}
+html[data-theme="dongli"] [class*="_foldMessage_"] [class*="_summary_"],
+html[data-theme="dongli"] [class*="_processFoldTitle_"] {
+    color: var(--dl-ink-2) !important;
+}
+html[data-theme="dongli"] [class*="_toolTag_"],
+html[data-theme="dongli"] [class*="_toolName_"] {
+    color: var(--dl-ink-2) !important;
+}
+
+/* ── 输入框：奶油纸卡 + 深棕边 + 硬投影 ─────────────────── */
+html[data-theme="dongli"] [class*="_input-wrapper_"] {
+    background-color: var(--dl-paper) !important;
+    border: 2px solid var(--dl-ink) !important;
+    border-radius: 0 !important;
+    box-shadow: inset 0 2px 0 #FFF9E6, 4px 4px 0 var(--dl-shadow) !important;
+}
+html[data-theme="dongli"] [class*="_input-wrapper_"]:focus-within {
+    border-color: var(--dl-ink) !important;
+    box-shadow: inset 0 2px 0 #FFF9E6, 4px 4px 0 var(--dl-shadow), 0 0 0 2px var(--dl-wheat) !important;
+}
+
+/* Code 页 / 整页卡那套 composer（_composer_ + data-composer），和聊天页不是同一个组件 */
+html[data-theme="dongli"] [data-composer][class*="_composer_"] {
+    background-color: var(--dl-paper) !important;
+    border: 2px solid var(--dl-ink) !important;
+    border-radius: 0 !important;
+    box-shadow: inset 0 2px 0 #FFF9E6, 4px 4px 0 var(--dl-shadow) !important;
+}
+html[data-theme="dongli"] [data-composer][class*="_composer_"]:focus-within {
+    border-color: var(--dl-ink) !important;
+    box-shadow: inset 0 2px 0 #FFF9E6, 4px 4px 0 var(--dl-shadow), 0 0 0 2px var(--dl-wheat) !important;
+}
+html[data-theme="dongli"] [data-composer][class*="_composer_"]::before {
+    content: "" !important;
+    position: absolute !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    top: -24px !important;
+    width: 452px !important;
+    max-width: calc(100% - 24px) !important;
+    height: 24px !important;
+    background-image: url("themes/dongli-garland.png") !important;
+    background-size: contain !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    pointer-events: none !important;
+    z-index: 4 !important;
+}
+html[data-theme="dongli"] [data-composer] [class*="_send-btn_"] {
+    border-radius: 0 !important;
+    corner-shape: none !important;
+}
+
+/* 输入框上沿的像素栅栏 + 麦穗花条（先只认输入框本身，不靠 :has / 页面标记） */
+html[data-theme="dongli"] [class*="_input-wrapper_"]::before {
+    content: "" !important;
+    position: absolute !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    top: -24px !important;
+    width: 452px !important;
+    max-width: calc(100% - 24px) !important;
+    height: 24px !important;
+    background-image: url("themes/dongli-garland.png") !important;
+    background-size: contain !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    pointer-events: none !important;
+    z-index: 4 !important;
+}
+html[data-theme="dongli"] [class*="_input-wrapper_"]::after {
+    content: none !important;
+}
+
+/* 聊天页（主窗口、有侧栏、非 Code 页）：2026-12-17 作者选了“农场小景横条”——
+   输入框上沿不再是花条，换成一整条像素农场小景：草皮 + 断栅栏 + 麦穗 + 小雏菊 + 小蘑菇，
+   左端小鸡、右端扶草帽的稻草人和一丛向日葵（生图 themes/dongli-farm-scene.png 1280×111，
+   抠底贴满整个上沿）。Code 页仍是原来那一小段麦穗栅栏花条，两页两套完全不同的东西。 */
+html[data-theme="dongli"]:not(.island-page-code) body:has([class*="_fpSidebarHost_"]) [class*="_input-wrapper_"]::before {
+    left: 0 !important;
+    transform: scale(var(--dl-farm-scale, 0.88)) !important;
+    transform-origin: bottom center !important;
+    top: auto !important;
+    bottom: 100% !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    aspect-ratio: 1280 / 111 !important;
+    background-image: url("themes/dongli-farm-scene.png") !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat !important;
+    background-position: center bottom !important;
+    pointer-events: none !important;
+    z-index: 4 !important;
+}
+html[data-theme="dongli"]:not(.island-page-code) body:has([class*="_fpSidebarHost_"]) [class*="_input-wrapper_"]::after {
+    content: none !important;
+}
+
+/* 闲聊页（侧栏「闲聊」那个页面）：它不用宿主的 `_input-wrapper_`，自己的 composer 是
+   `_composer_` 里装 `_body_` + 两个 `_toolButton_`（附件、表情）+ `_field_` + `_input_`。
+   之前它吃到的是 Code 页那条 452 花条；2026-12-17 作者看过四张预览后选了「村口小信箱」，
+   单独做一套。第一版 248×62 居中，作者说「太遮挡视野了」→ 缩到半大小、挪到输入框右端上沿靠着，
+   只占右上小小一角。备选四张（野餐/信箱/花舞节/池塘）都存在 assets/skin/dongli-casual-*.png，
+   以后要换改 url 就行。 */
+html[data-theme="dongli"]:not(.island-page-code) [class*="_composer_"]:has([class*="_toolButton_"])::before {
+    content: "" !important;
+    position: absolute !important;
+    right: 18px !important;
+    left: auto !important;
+    transform: none !important;
+    top: -34px !important;
+    width: 136px !important;
+    height: 34px !important;
+    background-image: url("themes/dongli-casual-mailbox.png") !important;
+    background-size: contain !important;
+    background-repeat: no-repeat !important;
+    background-position: right bottom !important;
+    pointer-events: none !important;
+    z-index: 4 !important;
+}
+
+/* 闲聊小窗（quick-chat.html，480×169）：顶上不再用缩小的花条，换成同款农场小景的迷你版——
+   按窗宽铺满（约 450×40），整条收在窗顶里头，小鸡和稻草人缩小了也看得见。 */
+html[data-theme="dongli"].island-page-quickchat [class*="_input-wrapper_"]::before {
+    left: 0 !important;
+    transform: none !important;
+    top: -8px !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    aspect-ratio: 1280 / 111 !important;
+    background-image: url("themes/dongli-farm-scene.png") !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat !important;
+    background-position: center top !important;
+}
+/* 场景占着顶部，输入框里的字往下让一让，别被草皮盖住 */
+html[data-theme="dongli"].island-page-quickchat [class*="_textarea_"] {
+    padding-top: 30px !important;
+}
+
+/* 输入框里的小工具钮：方角小纸片 */
+html[data-theme="dongli"] [class*="_input-actions_"] button,
+html[data-theme="dongli"] [class*="_toolButton_"] {
+    background-color: var(--dl-paper-2) !important;
+    border: 2px solid var(--dl-ink-2) !important;
+    border-radius: 0 !important;
+    box-shadow: inset 0 2px 0 #FFF3CF, 2px 2px 0 rgba(58, 36, 20, .16) !important;
+    color: var(--dl-ink-2) !important;
+}
+html[data-theme="dongli"] [class*="_model-pill_"] {
+    border: 2px solid var(--dl-ink-2) !important;
+    background-color: #F4D98B !important;
+    border-radius: 0 !important;
+    color: var(--dl-ink-2) !important;
+}
+
+/* 上下文用量圆环：不能改 svg 尺寸（长大了钮就比旁边三个大，不齐），保持 17px 原尺寸、
+   靠颜色和线粗提显眼度：轨道 82% 墨青（深蓝灰），进度饱和绿 #45A61A。 */
+html[data-theme="dongli"] [class*="_context-ring_"] {
+    /* 旁边三个钮都是固定的 --input-control-size 方钮；圆环按钮默认是自带 padding 的内联块，
+       比它们宽几像素、看着不齐，这里把它也锁成同一个方尺寸 */
+    width: var(--input-control-size) !important;
+    height: var(--input-control-size) !important;
+    min-width: var(--input-control-size) !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    justify-content: center !important;
+    --ring-bg: color-mix(in srgb, var(--dl-ink-2) 82%, transparent) !important;
+    --ring-fg: #45A61A !important;
+}
+html[data-theme="dongli"] [class*="_context-ring_"] svg circle {
+    stroke-width: 3px !important;
+}
+
+/* 发送按钮：草绿木牌 */
+html[data-theme="dongli"] [class*="_send-btn_"] {
+    background-color: var(--dl-green) !important;
+    background-image: none !important;
+    border: 2px solid var(--dl-ink) !important;
+    border-radius: 0 !important;
+    color: #FFF7DD !important;
+    box-shadow: inset 0 2px 0 #8FBD5A, inset 0 -2px 0 var(--dl-green-d), 3px 3px 0 var(--dl-shadow) !important;
+}
+html[data-theme="dongli"] [class*="_send-btn_"] * {
+    color: #FFF7DD !important;
+}
+html[data-theme="dongli"] [class*="_send-btn_"][class*="_send-btn_"]::before {
+    content: none !important;
+}
+html[data-theme="dongli"] [class*="_send-btn_"]:disabled {
+    background-color: #F3E6C6 !important;
+    border-color: #B69E78 !important;
+    color: #9A835F !important;
+    box-shadow: 2px 2px 0 rgba(58, 36, 20, .10) !important;
+    opacity: 1 !important;
+    cursor: not-allowed !important;
+}
+html[data-theme="dongli"] [class*="_send-btn_"]:disabled * {
+    color: #9A835F !important;
+}
+
+/* 窗口 / 顶栏小按钮：浅木色细框，别抢眼；hover 才亮麦黄，按下沉下去 */
+html[data-theme="dongli"] [class*="_windowControlsIsland_"] button,
+html[data-theme="dongli"] [data-chrome-action-id] button,
+html[data-theme="dongli"] [data-chrome-button-action-id] button,
+html[data-theme="dongli"] [data-titlebar-action-island="right"] button,
+html[data-theme="dongli"] [class*="_sdbBtn_"],
+html[data-theme="dongli"] [class*="_tileTopBtn_"] {
+    border-radius: 0 !important;
+    corner-shape: none !important;
+    clip-path: none !important;
+    background-color: var(--dl-paper) !important;
+    background-image: none !important;
+    border: 1.5px solid #A07E55 !important;
+    box-shadow: 1px 1px 0 rgba(58, 36, 20, .12) !important;
+    color: var(--dl-ink-2) !important;
+    cursor: pointer;
+    transition: background-color .08s ease, box-shadow .08s ease, transform .08s ease, color .08s ease, border-color .08s ease;
+}
+html[data-theme="dongli"] [class*="_windowControlsIsland_"] button:hover,
+html[data-theme="dongli"] [data-chrome-action-id] button:hover,
+html[data-theme="dongli"] [data-chrome-button-action-id] button:hover,
+html[data-theme="dongli"] [data-titlebar-action-island="right"] button:hover,
+html[data-theme="dongli"] [class*="_sdbBtn_"]:hover,
+html[data-theme="dongli"] [class*="_tileTopBtn_"]:hover {
+    background-color: var(--dl-wheat) !important;
+    border-color: var(--dl-ink) !important;
+    color: var(--dl-ink) !important;
+    box-shadow: inset 0 1px 0 #FCEBB0, 2px 2px 0 rgba(58, 36, 20, .2) !important;
+    transform: translate(-1px, -1px);
+}
+html[data-theme="dongli"] [class*="_windowControlsIsland_"] button:active,
+html[data-theme="dongli"] [data-chrome-action-id] button:active,
+html[data-theme="dongli"] [data-chrome-button-action-id] button:active,
+html[data-theme="dongli"] [class*="_sdbBtn_"]:active,
+html[data-theme="dongli"] [class*="_tileTopBtn_"]:active {
+    background-color: var(--dl-wheat) !important;
+    box-shadow: inset 0 2px 0 rgba(108, 69, 36, .18) !important;
+    transform: translate(1px, 1px);
+}
+html[data-theme="dongli"] [class*="_windowControlsIsland_"] button svg,
+html[data-theme="dongli"] [data-chrome-action-id] button svg,
+html[data-theme="dongli"] [data-chrome-button-action-id] button svg,
+html[data-theme="dongli"] [class*="_tileTopBtn_"] svg,
+html[data-theme="dongli"] [class*="_sdbBtn_"] svg {
+    color: inherit !important;
+}
+html[data-theme="dongli"] [class*="_windowControlsIsland_"] button::before,
+html[data-theme="dongli"] [class*="_sdbBtn_"]::before {
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+/* 通知横幅（茶话会「找你说话」那条）：像素木牌 */
+html[data-theme="dongli"] [class*="_plugin-banner-strip_"] {
+    background-color: var(--dl-paper) !important;
+    border: 2px solid var(--dl-ink) !important;
+    border-radius: 0 !important;
+    box-shadow: 3px 3px 0 var(--dl-shadow) !important;
+}
+html[data-theme="dongli"] [class*="_plugin-banner-strip-button_"] {
+    background-color: var(--dl-green) !important;
+    border: 2px solid var(--dl-ink) !important;
+    border-radius: 0 !important;
+    color: #FFF7DD !important;
+}
+
+/* ══ 天气：雨天（2026-12-17）═══════════════════════════
+   作者试了「① 阴雨滤镜 + ② 雨版农场小景 + ③ 水洼涟漪」三样混着来。
+   天气值由 api.js 写进 --island-sky，island-frame.js 的 markSky 再把它挂到
+   <html data-sky="rain">；本文件只认 data-sky 这个属性。
+   ① 全局：奶油纱换冷灰蓝薄雾，纸卡 / 侧栏 / 草绿气泡跟着压冷一档，木牌被雨淋深一点。
+   ② 素材：聊天页与闲聊小窗的农场小景换成雨天版（themes/dongli-farm-scene-rain.png）。
+   ③ 动效：雨丝和水洼涟漪是 island-frame.js 插的 .dongli-rain 层。 */
+html[data-theme="dongli"][data-sky="rain"] {
+    /* 雨天调色（2026-12-18 作者标注：①木牌要浸湿 ②侧栏选中项 ③输入框框框 ④发送/模型钮 都要跟雨天搭配）
+       墨色从暖棕换成冷墨青，框框、标题、选中项跟着一起凉下来；纸面偏冷白。 */
+    --bg: #E6EDED;
+    --bg-card: #EFF4F4;
+    --sidebar-bg: #DFE8E8;
+    --text: #263638;
+    --text-light: #3D5153;
+    --text-muted: #5D7375;
+    --content-chat-ink: #233335;
+    --content-document-ink: #2B3B3D;
+    --content-secondary-ink: #44585A;
+    --dl-ink: #2C3B3E;
+    --dl-ink-2: #45595C;
+    --dl-muted: #63797B;
+    --dl-paper: #EDF3F4;
+    --dl-paper-2: #E2EBEC;
+    --dl-cream: #E8EFF0;
+    --dl-green-l: #C4D7D7;
+    --dl-wheat: #A8C8D3;
+    --dl-wood: #6F8583;
+    --dl-shadow: rgba(18, 32, 36, .28);
+    --border: #2C3B3E66;
+    --input-card-border-color: rgba(44, 59, 62, 0.30);
+    --input-card-active-border-color: rgba(28, 42, 45, 0.68);
+    background-color: #D9E4E7 !important;
+    background-image:
+        linear-gradient(rgba(214, 229, 235, .82), rgba(214, 229, 235, .82)),
+        var(--dl-wall) !important;
+}
+html[data-theme="dongli"][data-sky="rain"] :has(> [class*="_fpSidebarHost_"]) {
+    background-color: #E2EAEA !important;
+    background-image:
+        linear-gradient(rgba(225, 235, 238, .88), rgba(225, 235, 238, .88)),
+        var(--dl-wall) !important;
+}
+/* ① 木牌被雨浸湿（2026-12-18 作者：「单换颜色感觉不好看，用生图重做一版雨天的」）
+   生图写照三拼：左麦穗、右向日葵、中段木板，各自带湿渍、上沿水珠、下沿滴水。
+   不再叠渐变水渍、也不加 filter，直接换图。 */
+html[data-theme="dongli"][data-sky="rain"] [class*="_chatTitleStack_"] {
+    background-image:
+        url("themes/dongli-title-left-rain.png?v=4"),
+        url("themes/dongli-title-right-rain.png?v=4"),
+        url("themes/dongli-title-mid-rain.png?v=4") !important;
+    background-position: left center, right center, 47px center !important;
+    background-size: auto 100%, auto 100%, calc(100% - 94px) 100% !important;
+    background-repeat: no-repeat, no-repeat, no-repeat !important;
+    filter: none !important;
+}
+/* ④ 发送钮（禁用态）与模型钮也跟着雨天换冷色 */
+html[data-theme="dongli"][data-sky="rain"] [class*="_model-pill_"] {
+    background-color: #C3D6DB !important;
+    border-color: var(--dl-ink-2) !important;
+    color: var(--dl-ink) !important;
+}
+html[data-theme="dongli"][data-sky="rain"] [class*="_send-btn_"]:disabled {
+    background-color: #DAE6E6 !important;
+    border-color: #8CA3A4 !important;
+    color: #5F7678 !important;
+    box-shadow: 2px 2px 0 rgba(18, 32, 36, .10) !important;
+}
+html[data-theme="dongli"][data-sky="rain"] [class*="_send-btn_"]:disabled * {
+    color: #5F7678 !important;
+}
+/* 雨天：自己的消息气泡单独调浅（共享的 --dl-green-l 还要给侧栏选中项用，那个深浅合适，不动）*/
+html[data-theme="dongli"][data-sky="rain"] [class*="_messageUser_"] {
+    background: #DFEBEA !important;
+    box-shadow: inset 0 2px 0 #F5FBFA, inset 0 -2px 0 rgba(60, 86, 88, .20), 4px 4px 0 var(--dl-shadow) !important;
+}
+/* 雨天：还留着暖色的硬编码小块也换成冷色（侧栏用户栏、悬停项、内高光等） */
+html[data-theme="dongli"][data-sky="rain"] [class*="_fpUserBar_"] {
+    background-color: rgba(226, 237, 238, 0.55) !important;
+    border-top: 2px solid rgba(44, 59, 62, .28) !important;
+}
+html[data-theme="dongli"][data-sky="rain"] [class*="_sessionItem_"]:hover {
+    background-color: rgba(226, 237, 238, 0.72) !important;
+}
+html[data-theme="dongli"][data-sky="rain"] [class*="_sessionSectionTitle_"] {
+    border-bottom-color: rgba(44, 59, 62, .22) !important;
+}
+html[data-theme="dongli"][data-sky="rain"] [class*="_fpUserIconBtn_"],
+html[data-theme="dongli"][data-sky="rain"] [class*="_iconButton_"],
+html[data-theme="dongli"][data-sky="rain"] [class*="_input-actions_"] button,
+html[data-theme="dongli"][data-sky="rain"] [class*="_toolButton_"] {
+    box-shadow: inset 0 2px 0 #F2FAFB, 2px 2px 0 rgba(18, 32, 36, .16) !important;
+}
+html[data-theme="dongli"][data-sky="rain"] [class*="_messageAssistant_"] .md-content {
+    box-shadow: inset 0 2px 0 #F4FAFA, 4px 4px 0 var(--dl-shadow) !important;
+}
+html[data-theme="dongli"][data-sky="rain"] [class*="_input-wrapper_"] {
+    box-shadow: inset 0 2px 0 #F4FAFA, 4px 4px 0 var(--dl-shadow) !important;
+}
+html[data-theme="dongli"][data-sky="rain"] [class*="_input-wrapper_"]:focus-within {
+    box-shadow: inset 0 2px 0 #F4FAFA, 4px 4px 0 var(--dl-shadow), 0 0 0 2px var(--dl-wheat) !important;
+}
+html[data-theme="dongli"][data-sky="rain"] [data-composer][class*="_composer_"] {
+    box-shadow: inset 0 2px 0 #F4FAFA, 4px 4px 0 var(--dl-shadow) !important;
+}
+html[data-theme="dongli"][data-sky="rain"] [data-composer][class*="_composer_"]:focus-within {
+    box-shadow: inset 0 2px 0 #F4FAFA, 4px 4px 0 var(--dl-shadow), 0 0 0 2px var(--dl-wheat) !important;
+}
+/* ② 雨天版农场小景（素材 1280×122，比晴天那张高 11px，这里把比例一起换掉）*/
+html[data-theme="dongli"][data-sky="rain"]:not(.island-page-code) body:has([class*="_fpSidebarHost_"]) [class*="_input-wrapper_"]::before,
+html[data-theme="dongli"][data-sky="rain"].island-page-quickchat [class*="_input-wrapper_"]::before {
+    background-image: url("themes/dongli-farm-scene-rain.png?v=2") !important;
+    aspect-ratio: 1280 / 122 !important;
+}
+/* ③ 雨丝与水洼涟漪层：位置尺寸跟农场小景那条对齐（聊天页在框上沿，闲聊小窗在窗顶）*/
+/* Code 页雨天：麦穗栅栏换雨版（淋湿的栅栏与挂水珠的麦穗）*/
+html[data-theme="dongli"][data-sky="rain"] [data-composer][class*="_composer_"]::before,
+html[data-theme="dongli"][data-sky="rain"] [class*="_input-wrapper_"]::before {
+    background-image: url("themes/dongli-garland-rain.png?v=5") !important;
+}
+/* 闲聊页雨天：右上角小信箱换雨版 */
+html[data-theme="dongli"][data-sky="rain"]:not(.island-page-code) [class*="_composer_"]:has([class*="_toolButton_"])::before {
+    background-image: url("themes/dongli-casual-mailbox-rain.png?v=2") !important;
+}
+/* ③ 天气动效层（雨丝/水洼、飘雪）：几何位置跟装饰条对齐，雨天雪天共用。
+   层由 island-frame.js 插：class = dongli-sky dongli-<rain|snow> dongli-<rain|snow>-<scene|code|mail> */
+html[data-theme="dongli"][data-sky] .dongli-sky {
+    position: absolute !important;
+    left: 0;
+    width: 100%;
+    bottom: 100%;
+    aspect-ratio: 1280 / 122; /* 雨版小景比例；雪版素材出来后按实际比例覆盖 */
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 5;
+}
+html[data-theme="dongli"][data-sky]:not(.island-page-code):not(.island-page-quickchat) body:has([class*="_fpSidebarHost_"]) [class*="_input-wrapper_"] .dongli-sky {
+    transform: scale(var(--dl-farm-scale, 0.88)) !important;
+    transform-origin: bottom center !important;
+}
+html[data-theme="dongli"][data-sky].island-page-quickchat .dongli-sky {
+    bottom: auto;
+    top: -8px;
+}
+html[data-theme="dongli"][data-sky] .dongli-sky-code {
+    left: 50%;
+    width: 452px;
+    max-width: calc(100% - 24px);
+    transform: translateX(-50%);
+    top: -50px;
+    bottom: auto;
+    height: 48px;
+    aspect-ratio: auto;
+}
+html[data-theme="dongli"][data-sky] .dongli-sky-mail {
+    left: auto;
+    right: 18px;
+    width: 136px;
+    height: 34px;
+    top: -34px;
+    bottom: auto;
+    aspect-ratio: auto;
+}
+
+/* 雨：斜雨丝 + 水洼涟漪 */
+html[data-theme="dongli"][data-sky="rain"] .dongli-sky i {
+    position: absolute;
+    top: -14px;
+    left: var(--x, 50%);
+    display: block;
+    width: 2px;
+    height: 10px;
+    background: linear-gradient(to bottom, rgba(214, 236, 246, 0), rgba(214, 236, 246, .9));
+    opacity: 0;
+    animation: dl-rain-fall 1.5s linear infinite;
+    animation-delay: var(--d, 0s);
+}
+@keyframes dl-rain-fall {
+    0%   { transform: translate(2px, 0) skewX(-10deg); opacity: 0; }
+    15%  { opacity: .95; }
+    100% { transform: translate(-7px, 78px) skewX(-10deg); opacity: 0; }
+}
+html[data-theme="dongli"][data-sky="rain"] .dongli-sky b {
+    position: absolute;
+    bottom: 8%;
+    left: var(--x, 50%);
+    display: block;
+    width: 22px;
+    height: 6px;
+    margin-left: -11px;
+    border: 1.5px solid rgba(224, 242, 250, .9);
+    border-radius: 50%;
+    opacity: 0;
+    animation: dl-rain-ripple 2.1s steps(5, end) infinite;
+    animation-delay: var(--d, 0s);
+}
+/* Code 页：雨丝落在麦穗栅栏那一条上（栅栏 ::before 宽 452、居中、top -24、高 24）*/
+html[data-theme="dongli"][data-sky="rain"] .dongli-sky-code i {
+    height: 7px;
+    top: -8px;
+    animation: dl-rain-fall-sm 1s linear infinite;
+}
+@keyframes dl-rain-fall-sm {
+    0%   { transform: translate(1px, 0) skewX(-10deg); opacity: 0; }
+    20%  { opacity: .9; }
+    100% { transform: translate(-4px, 38px) skewX(-10deg); opacity: 0; }
+}
+/* 闲聊页：雨丝落在右上角小信箱那一块（宽 136、高 34、right 18、top -34）*/
+html[data-theme="dongli"][data-sky="rain"] .dongli-sky-mail i {
+    height: 7px;
+    top: -8px;
+    animation: dl-rain-fall-sm 1.1s linear infinite;
+}
+html[data-theme="dongli"][data-sky="rain"] .dongli-sky-mail b {
+    bottom: 2px;
+    width: 14px;
+    height: 4px;
+    margin-left: -7px;
+    animation-duration: 1.9s;
+}
+@keyframes dl-rain-ripple {
+    0%   { transform: scale(.25); opacity: 0; }
+    14%  { opacity: .95; }
+    100% { transform: scale(1.7); opacity: 0; }
+}
+
+/* 雪：慢慢飘落的小雪花（白色方点带冷色描边，像素风；只碰 transform 和 opacity）*/
+html[data-theme="dongli"][data-sky="snow"] .dongli-sky {
+    --dl-fall: 86px;
+}
+html[data-theme="dongli"][data-sky="snow"] .dongli-sky-code,
+html[data-theme="dongli"][data-sky="snow"] .dongli-sky-mail {
+    --dl-fall: 40px;
+}
+html[data-theme="dongli"][data-sky="snow"] .dongli-sky i {
+    position: absolute;
+    top: -8px;
+    left: var(--x, 50%);
+    display: block;
+    width: var(--s, 3px);
+    height: var(--s, 3px);
+    background: #FFFFFF;
+    box-shadow: 0 0 0 1px rgba(146, 186, 214, .45);
+    border-radius: 0;
+    opacity: 0;
+    animation: dl-snow-fall var(--t, 6s) linear infinite;
+    animation-delay: var(--d, 0s);
+}
+@keyframes dl-snow-fall {
+    0%   { transform: translate(0, -6px); opacity: 0; }
+    10%  { opacity: 1; }
+    35%  { transform: translate(3px, calc(var(--dl-fall, 86px) * .35)); }
+    65%  { transform: translate(-3px, calc(var(--dl-fall, 86px) * .68)); }
+    100% { transform: translate(2px, var(--dl-fall, 86px)); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="dongli"][data-sky] .dongli-sky { display: none !important; }
+}
+
+/* ══ 天气：雪天（2026-12-18）═══════════════════════════
+   和雨天同构：整页调色 + 四套生图雪版素材（木牌三拼 / 农场小景 / 麦穗栅栏 / 小信箱）
+   + 动效层的飘雪花（见 island-frame.js 的 DL_SNOW_*）。数据仍是 data-sky="snow"。 */
+html[data-theme="dongli"][data-sky="snow"] {
+    --bg: #F0F5F8;
+    --bg-card: #F7FAFC;
+    --sidebar-bg: #E9F1F6;
+    --text: #22323C;
+    --text-light: #3A4E5A;
+    --text-muted: #5C727F;
+    --content-chat-ink: #1F2F39;
+    --content-document-ink: #273843;
+    --content-secondary-ink: #3E5461;
+    --dl-ink: #2A3B47;
+    --dl-ink-2: #47606E;
+    --dl-muted: #6A8291;
+    --dl-paper: #F8FBFC;
+    --dl-paper-2: #ECF3F7;
+    --dl-cream: #F1F7FA;
+    --dl-green-l: #D7E7F1;
+    --dl-wheat: #A9C9DE;
+    --dl-wood: #7C95A5;
+    --dl-shadow: rgba(26, 44, 58, .22);
+    --border: #2A3B4766;
+    --input-card-border-color: rgba(42, 59, 71, 0.28);
+    --input-card-active-border-color: rgba(24, 40, 52, 0.64);
+    background-color: #E6F0F5 !important;
+    background-image:
+        linear-gradient(rgba(240, 247, 251, .84), rgba(240, 247, 251, .84)),
+        var(--dl-wall) !important;
+}
+html[data-theme="dongli"][data-sky="snow"] :has(> [class*="_fpSidebarHost_"]) {
+    background-color: #ECF3F7 !important;
+    background-image:
+        linear-gradient(rgba(240, 247, 251, .90), rgba(240, 247, 251, .90)),
+        var(--dl-wall) !important;
+}
+/* ① 顶栏木牌：雪版三拼（左麦穗、右向日葵、中木板，雪帽 + 雪落穗花）*/
+html[data-theme="dongli"][data-sky="snow"] [class*="_chatTitleStack_"] {
+    background-image:
+        url("themes/dongli-title-left-snow.png"),
+        url("themes/dongli-title-right-snow.png"),
+        url("themes/dongli-title-mid-snow.png") !important;
+    background-position: left center, right center, 47px center !important;
+    background-size: auto 100%, auto 100%, calc(100% - 94px) 100% !important;
+    background-repeat: no-repeat, no-repeat, no-repeat !important;
+    filter: none !important;
+}
+/* ② 聊天页 / 闲聊小窗：农场小景换雪版（1280×127）*/
+html[data-theme="dongli"][data-sky="snow"]:not(.island-page-code) body:has([class*="_fpSidebarHost_"]) [class*="_input-wrapper_"]::before,
+html[data-theme="dongli"][data-sky="snow"].island-page-quickchat [class*="_input-wrapper_"]::before {
+    background-image: url("themes/dongli-farm-scene-snow.png") !important;
+    aspect-ratio: 1280 / 127 !important;
+}
+/* Code 页麦穗栅栏雪版 */
+html[data-theme="dongli"][data-sky="snow"] [data-composer][class*="_composer_"]::before,
+html[data-theme="dongli"][data-sky="snow"] [class*="_input-wrapper_"]::before {
+    background-image: url("themes/dongli-garland-snow.png") !important;
+}
+/* 闲聊页小信箱雪版 */
+html[data-theme="dongli"][data-sky="snow"]:not(.island-page-code) [class*="_composer_"]:has([class*="_toolButton_"])::before {
+    background-image: url("themes/dongli-casual-mailbox-snow.png") !important;
+}
+/* 飘雪层比例跟雪版小景对齐 */
+html[data-theme="dongli"][data-sky="snow"] .dongli-sky {
+    aspect-ratio: 1280 / 127;
+}
+/* 自己的消息气泡 / 模型钮 / 禁用发送钮：淡冰蓝 */
+html[data-theme="dongli"][data-sky="snow"] [class*="_messageUser_"] {
+    background: #DFECF6 !important;
+    box-shadow: inset 0 2px 0 #F6FBFF, inset 0 -2px 0 rgba(60, 90, 110, .22), 4px 4px 0 var(--dl-shadow) !important;
+}
+html[data-theme="dongli"][data-sky="snow"] [class*="_model-pill_"] {
+    background-color: #CFE0EC !important;
+    border-color: var(--dl-ink-2) !important;
+    color: var(--dl-ink) !important;
+}
+html[data-theme="dongli"][data-sky="snow"] [class*="_send-btn_"]:disabled {
+    background-color: #E2EEF5 !important;
+    border-color: #9DB5C5 !important;
+    color: #6B879B !important;
+    box-shadow: 2px 2px 0 rgba(26, 44, 58, .10) !important;
+}
+html[data-theme="dongli"][data-sky="snow"] [class*="_send-btn_"]:disabled * {
+    color: #6B879B !important;
+}
+/* 残留暖色块也换冷（同雨天那套）*/
+html[data-theme="dongli"][data-sky="snow"] [class*="_fpUserBar_"] {
+    background-color: rgba(228, 240, 246, 0.58) !important;
+    border-top: 2px solid rgba(42, 59, 71, .26) !important;
+}
+html[data-theme="dongli"][data-sky="snow"] [class*="_sessionItem_"]:hover {
+    background-color: rgba(228, 240, 246, 0.72) !important;
+}
+html[data-theme="dongli"][data-sky="snow"] [class*="_sessionSectionTitle_"] {
+    border-bottom-color: rgba(42, 59, 71, .22) !important;
+}
+html[data-theme="dongli"][data-sky="snow"] [class*="_fpUserIconBtn_"],
+html[data-theme="dongli"][data-sky="snow"] [class*="_iconButton_"],
+html[data-theme="dongli"][data-sky="snow"] [class*="_input-actions_"] button,
+html[data-theme="dongli"][data-sky="snow"] [class*="_toolButton_"] {
+    box-shadow: inset 0 2px 0 #F5FBFF, 2px 2px 0 rgba(26, 44, 58, .14) !important;
+}
+html[data-theme="dongli"][data-sky="snow"] [class*="_messageAssistant_"] .md-content {
+    box-shadow: inset 0 2px 0 #F7FCFF, 4px 4px 0 var(--dl-shadow) !important;
+}
+html[data-theme="dongli"][data-sky="snow"] [class*="_input-wrapper_"] {
+    box-shadow: inset 0 2px 0 #F7FCFF, 4px 4px 0 var(--dl-shadow) !important;
+}
+html[data-theme="dongli"][data-sky="snow"] [class*="_input-wrapper_"]:focus-within {
+    box-shadow: inset 0 2px 0 #F7FCFF, 4px 4px 0 var(--dl-shadow), 0 0 0 2px var(--dl-wheat) !important;
+}
+
+/* ══ 欢迎页大头像装饰（2026-12-18）：草帽 hat / 徽章 badge / 小篮子 basket ══
+   层由 island-frame.js 的 ensureWelcomeDeco() 插进 body，位置跟着 img._welcomeAvatar_ 的矩形走。 */
+html[data-theme="dongli"] .dongli-welcome-deco {
+    position: fixed;
+    display: block;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 100%;
+    z-index: 6;
+}
+html[data-theme="dongli"] .dongli-welcome-deco[data-mode="hat"] {
+    background-image: url("themes/dongli-welcome-hat.png");
+}
+html[data-theme="dongli"] .dongli-welcome-deco[data-mode="badge"] {
+    background-image: url("themes/dongli-welcome-badge.png");
+}
+html[data-theme="dongli"] .dongli-welcome-deco[data-mode="basket"] {
+    background-image: url("themes/dongli-welcome-basket-v2.png");
+}
+
+/* 发送态（草绿）也补上悬停/按下，跟旁边工具钮的手感一致；停止/插话有自己的色，用 :not 排除 */
+html[data-theme="dongli"] [class*="_send-btn_"]:hover:not(:disabled):not([class*="_is-streaming_"]):not([class*="_is-steer_"]):not([data-mode="stop"]) {
+    background-color: #5E8A35 !important;
+}
+html[data-theme="dongli"] [class*="_send-btn_"]:active:not(:disabled):not([class*="_is-streaming_"]):not([class*="_is-steer_"]):not([data-mode="stop"]) {
+    background-color: #547C2F !important;
+    box-shadow: inset 0 2px 0 #3F5F23, 1px 1px 0 var(--dl-shadow) !important;
+}
+/* ══ 发送钮状态色（2026-12-22）：发送=草绿，停止=砖红，插话=麦黄 ══
+   作者反馈：东篱下的停止钮还是绿的，跟发送分不开。
+   权重写足（[class*=] 双写 + :is）并放在雨雪规则之后：流式中按钮可能同时带 :disabled，
+   雨雪那两条禁用色权重跟这里打平，靠后写的生效。 */
+html[data-theme="dongli"] [class*="_send-btn_"][class*="_send-btn_"]:is([class*="_is-streaming_"], [data-mode="stop"]) {
+    background-color: #C24A33 !important;
+    border-color: var(--dl-ink) !important;
+    color: #FFF7DD !important;
+    box-shadow: inset 0 2px 0 #E98A6F, inset 0 -2px 0 #8C3220, 3px 3px 0 var(--dl-shadow) !important;
+}
+html[data-theme="dongli"] [class*="_send-btn_"][class*="_send-btn_"]:is([class*="_is-streaming_"], [data-mode="stop"]) * {
+    color: #FFF7DD !important;
+}
+html[data-theme="dongli"] [class*="_send-btn_"][class*="_send-btn_"]:is([class*="_is-streaming_"], [data-mode="stop"]):hover {
+    background-color: #AC3F2A !important;
+}
+html[data-theme="dongli"] [class*="_send-btn_"][class*="_send-btn_"]:is([class*="_is-streaming_"], [data-mode="stop"]):active {
+    background-color: #9C3825 !important;
+    box-shadow: inset 0 2px 0 #6F2618, inset 0 -2px 0 #A8482F, 1px 1px 0 var(--dl-shadow) !important;
+}
+/* 插话：麦黄底 + 墨字（原来也落回草绿，跟发送一样） */
+html[data-theme="dongli"] [class*="_send-btn_"][class*="_send-btn_"][class*="_is-steer_"] {
+    background-color: var(--dl-wheat) !important;
+    border-color: var(--dl-ink) !important;
+    color: var(--dl-ink) !important;
+    box-shadow: inset 0 2px 0 #F7DC94, inset 0 -2px 0 #BD8E2C, 3px 3px 0 var(--dl-shadow) !important;
+}
+html[data-theme="dongli"] [class*="_send-btn_"][class*="_send-btn_"][class*="_is-steer_"] * {
+    color: var(--dl-ink) !important;
+}
+html[data-theme="dongli"] [class*="_send-btn_"][class*="_send-btn_"][class*="_is-steer_"]:hover {
+    background-color: #DDB143 !important;
+}
+
+/* ── 发送钮装饰（2026-12-22）：左侧像素徽章（发送=麦穗 / 停止=小木牌 / 插话=小母鸡）
+   + 聊天页右上角一束雏菊麦穗。照着微风岛那套「徽章 + 花簇」做的，但用东篱下自己的像素素材。
+   徽章跟去聊天页和 Code 页（主窗口）；右上角花束只挂聊天页，Code 页保持素。
+   闲聊页、闲聊小窗不动。 */
+html[data-theme="dongli"]:is(.island-page-chat, .island-page-code) [class*="_send-btn_"][class*="_send-btn_"]:not([data-appearance="circle"]) {
+    position: relative !important;
+    padding-left: 26px !important;
+}
+/* 宿主自带的箭头图标让位给徽章 */
+html[data-theme="dongli"]:is(.island-page-chat, .island-page-code) [class*="_send-btn_"] svg {
+    display: none !important;
+}
+html[data-theme="dongli"]:is(.island-page-chat, .island-page-code) [class*="_send-btn_"][class*="_send-btn_"]:not([data-appearance="circle"])::before {
+    content: "" !important;
+    position: absolute !important;
+    left: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 17px;
+    height: 17px;
+    background-image: url("themes/dongli-btn-scarecrow.png");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    pointer-events: none;
+    z-index: 2;
+}
+html[data-theme="dongli"]:is(.island-page-chat, .island-page-code) [class*="_send-btn_"][class*="_send-btn_"]:not([data-appearance="circle"]):is([class*="_is-streaming_"], [data-mode="stop"])::before {
+    background-image: var(--dl-btn-stop-sign);
+}
+html[data-theme="dongli"]:is(.island-page-chat, .island-page-code) [class*="_send-btn_"][class*="_send-btn_"]:not([data-appearance="circle"])[class*="_is-steer_"]::before {
+    background-image: url("themes/dongli-btn-hen.png");
+}
+html[data-theme="dongli"]:is(.island-page-chat, .island-page-code) [class*="_send-btn_"][class*="_send-btn_"]:not([data-appearance="circle"]):disabled::before {
+    opacity: .5;
+}
+html[data-theme="dongli"].island-page-chat [class*="_send-btn_"][class*="_send-btn_"]:not([data-appearance="circle"])::after {
+    content: "" !important;
+    position: absolute !important;
+    top: -9px;
+    right: -8px;
+    width: 18px;
+    height: 20px;
+    background-image: url("themes/dongli-btn-carrot.png");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    transform: rotate(18deg);
+    transform-origin: center;
+    pointer-events: none;
+    z-index: 4;
+}
+/* 空输入禁用（发淡）时，右上角胡萝卜也跟着淡下来，跟左边徽章同一个浓度（不筛色、只降不透明度） */
+html[data-theme="dongli"].island-page-chat [class*="_send-btn_"][class*="_send-btn_"]:not([data-appearance="circle"]):disabled::after {
+    opacity: .5;
+}
+
+/* ══ 闲聊页（首页 / 频道页）美化（2026-12-22）═══════════════════
+   这一页用的是另一套组件：顶部是 _agentBadgeRow_ 里的伙伴徽章，
+   输入框是 _composerBar_ 里的 [data-composer]（右上角那枚小信箱的规则在上文），
+   气泡 _bubble_ / _row_ 归知意的气泡皮肤管，这里不碰。 */
+/* 顶部「头像 + 名字 + 计数」圆胶囊 → 像素木牌纸签 + 麦黄小牌 */
+html[data-theme="dongli"] [class*="_agentBadge_"] {
+    background-color: var(--dl-paper) !important;
+    border: 2px solid var(--dl-ink) !important;
+    border-radius: 0 !important;
+    box-shadow: 2px 2px 0 var(--dl-shadow) !important;
+}
+html[data-theme="dongli"] [class*="_mainPillGroup_"],
+html[data-theme="dongli"] [class*="_agentBadgeIdentity_"] {
+    border-radius: 0 !important;
+}
+html[data-theme="dongli"] [class*="_mainPillGroup_"]:hover {
+    background-color: rgba(232, 189, 85, .28) !important;
+}
+html[data-theme="dongli"] [class*="_agentBadgeAvatar_"] {
+    border: 2px solid var(--dl-ink) !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+    image-rendering: pixelated;
+}
+html[data-theme="dongli"] [class*="_agentBadgeName_"] {
+    color: var(--dl-ink) !important;
+}
+html[data-theme="dongli"] [class*="_feedEntryPill_"] {
+    background-color: var(--dl-wheat) !important;
+    border: 2px solid var(--dl-ink) !important;
+    border-radius: 0 !important;
+    box-shadow: 1px 1px 0 var(--dl-shadow) !important;
+    color: var(--dl-ink) !important;
+}
+html[data-theme="dongli"] [class*="_feedEntryPill_"] * {
+    color: var(--dl-ink) !important;
+}
+/* 输入框左上角：一朵向日葵角花，跟右上角小信箱一左一右 */
+html[data-theme="dongli"] [class*="_composerBar_"] [data-composer][class*="_composer_"]::after {
+    content: "" !important;
+    position: absolute !important;
+    left: 12px !important;
+    top: -26px !important;
+    width: 54px !important;
+    height: 27px !important;
+    background-image: url("themes/dongli-flower-l.png") !important;
+    background-size: contain !important;
+    background-repeat: no-repeat !important;
+    background-position: left bottom !important;
+    pointer-events: none !important;
+    z-index: 4 !important;
+}
+/* 输入框里的 + 附件、麦克风：方角小纸片，跟聊天页的小工具钮同一套 */
+html[data-theme="dongli"] [class*="_composerBar_"] [data-composer][class*="_composer_"] [class*="_toolButton_"],
+html[data-theme="dongli"] [class*="_composerBar_"] [data-composer][class*="_composer_"] [class*="_micButton_"] {
+    background-color: var(--dl-paper-2) !important;
+    border: 2px solid var(--dl-ink-2) !important;
+    border-radius: 2px !important;
+    box-sizing: border-box !important;
+    box-shadow: inset 0 2px 0 #FFF3CF, 2px 2px 0 rgba(58, 36, 20, .16) !important;
+    color: var(--dl-ink-2) !important;
+}
+html[data-theme="dongli"] [class*="_composerBar_"] [data-composer][class*="_composer_"] [class*="_toolButton_"]:hover:not(:disabled),
+html[data-theme="dongli"] [class*="_composerBar_"] [data-composer][class*="_composer_"] [class*="_micButton_"]:hover:not(:disabled) {
+    background-color: var(--dl-wheat) !important;
+    border-color: var(--dl-ink) !important;
+    color: var(--dl-ink) !important;
+}
+/* 闲聊页的圆形发送钮（data-appearance="circle"）：图片式像素小牌
+   发=草绿底+稻草人 / 停止=砖红底+木牌 / 插话=麦黄底+母鸡 / 空输入禁用=淡木+淡稻草人 */
+html[data-theme="dongli"] [data-composer] [class*="_send-btn_"][data-appearance="circle"] {
+    position: relative !important;
+    padding: 0 !important;
+    border-width: 2px !important;
+    border-radius: 0 !important;
+    corner-shape: none !important;
+}
+html[data-theme="dongli"] [data-composer] [class*="_send-btn_"][data-appearance="circle"] svg {
+    display: none !important;
+}
+html[data-theme="dongli"] [data-composer] [class*="_send-btn_"][data-appearance="circle"]::before {
+    content: "" !important;
+    position: absolute !important;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 20px;
+    height: 20px;
+    background-image: url("themes/dongli-btn-scarecrow.png");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    pointer-events: none;
+}
+html[data-theme="dongli"] [data-composer] [class*="_send-btn_"][data-appearance="circle"]:is([data-mode="stop"], [class*="_is-streaming_"])::before {
+    background-image: var(--dl-btn-stop-sign);
+}
+html[data-theme="dongli"] [data-composer] [class*="_send-btn_"][data-appearance="circle"]:is([data-mode="steer"], [class*="_is-steer_"])::before {
+    background-image: url("themes/dongli-btn-hen.png");
+}
+html[data-theme="dongli"] [data-composer] [class*="_send-btn_"][data-appearance="circle"]:disabled::before {
+    opacity: .45;
+}
+/* 顶部伙伴徽章旁边、悬停下来才浮出的打电话圆钮 → 方角纸牌钮（hover 麦黄） */
+html[data-theme="dongli"] [class*="_callActionCircle_"] {
+    border-radius: 0 !important;
+}
+html[data-theme="dongli"] [class*="_callActionFace_"] {
+    border-radius: 0 !important;
+    background-color: var(--dl-paper) !important;
+    border: 2px solid var(--dl-ink) !important;
+    box-shadow: 2px 2px 0 var(--dl-shadow) !important;
+    color: var(--dl-ink) !important;
+}
+html[data-theme="dongli"] [class*="_callActionCircle_"]:hover [class*="_callActionFace_"] {
+    background-color: var(--dl-wheat) !important;
+}
+html[data-theme="dongli"] [class*="_callShadowDisc_"] {
+    border-radius: 0 !important;
+    box-shadow: 2px 2px 0 var(--dl-shadow) !important;
+}
+
+
+/* 聊天开始页空态：宿主的「日报」角签会从输入框左上角探出来（宽 100px、left 1/12、斜 -8°）。
+   农场小景别压住它：只有日报角签在场时，整条小景才从角签右边开始铺，没日报时仍铺满。 */
+html[data-theme="dongli"]:not(.island-page-code) body:has([class*="_fpSidebarHost_"]):has([data-feed-corner-root]) [class*="_input-wrapper_"]::before {
+    left: calc(100% / 12 + 122px) !important;
+    right: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+}
+/* 雨雪粒子层跟小景同宽同起点，别单独飘在日报角签上空 */
+html[data-theme="dongli"]:not(.island-page-code) body:has([data-feed-corner-root]) [class*="_input-wrapper_"] .dongli-sky {
+    left: calc(100% / 12 + 122px) !important;
+    right: 0 !important;
+    width: auto !important;
+}
+
+/* 输入框上方如果出现宿主/插件的「提醒条」(_plugin-banner-strip_，从输入框上沿探出约 36~44px，
+   带按钮时更高)，农场小景 ::before 会把它整条盖住。提醒条在场时把小景（和雨雪粒子层）抬到
+   它上方；--dl-banner-lift 由 island-frame.js 按实际露出高度写回，脚本还没跑到时先按 44px 兜底。 */
+html[data-theme="dongli"]:not(.island-page-code):not(.island-page-quickchat) body:has([class*="_plugin-banner-strip_"]) [class*="_input-wrapper_"]::before {
+    bottom: calc(100% + 2px + var(--dl-banner-lift, 44px)) !important;
+}
+html[data-theme="dongli"]:not(.island-page-code):not(.island-page-quickchat) body:has([class*="_plugin-banner-strip_"]) [class*="_input-wrapper_"] .dongli-sky {
+    bottom: calc(100% + 2px + var(--dl-banner-lift, 44px)) !important;
+}

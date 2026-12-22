@@ -1,0 +1,1499 @@
+/*
+ * 小妆匣 · 微风岛皮肤 v3
+ *
+ * 架构（照酒馆那套系统级做法，不再逐元素贴素材）：
+ *   0 配色层  一套 token，所有表面只引用 token
+ *   1 表面层  每块表面一种材质（纸 / 木 / 玻璃），同类表面同一材质
+ *   2 焦点层  少数几个大装饰：花环、藤、徽章、木牌
+ *   3 细节层  滚动条、圆角、阴影
+ *
+ * 素材一律生图，不用手搓 SVG（见 references/island-atelier.md）。
+ * 类名一律 [class*="_前缀_"] 前缀匹配（CSS Module 哈希每版都变，前缀稳定）。
+ */
+
+/* ═══ 0. 配色层 ═══════════════════════════════════════════
+   唯一一份色票。下面每一层都只引用这里的变量，
+   想整体换色只改这一处。 */
+html[data-theme="dongsen"] {
+    /* 纸 */
+    --island-paper:       #FFFBF0;   /* 卡片面 */
+    --island-paper-2:     #FAF4E6;   /* 次级纸面（工具块、分组区） */
+    --island-sand:        #F5EDDC;   /* 聊天区奶油沙 */
+    --island-side:        #EDE2CB;   /* 侧栏底 */
+    /* 木 */
+    --island-wood:        #C9B291;
+    --island-wood-deep:   #A8845C;
+    --island-wood-line:   rgba(201, 178, 145, 0.55);
+    --island-wood-soft:   rgba(201, 178, 145, 0.28);
+    /* 墨 */
+    --island-ink:         #4B3A28;
+    --island-ink-soft:    #7C6851;
+    --island-ink-faint:   #9C8A70;
+    /* 植物与点缀 */
+    --island-leaf:        #5E9E5C;
+    --island-leaf-soft:   #A8C98F;
+    --island-leaf-wash:   rgba(94, 158, 92, 0.12);
+    --island-leaf-paper:  #ECF4E2;   /* 我发的消息那张小草绿纸 */
+    --island-sakura:      #F3B9CB;
+    --island-bell:        #E7B14B;
+    /* 形 */
+    --island-radius:      14px;
+    --island-radius-sm:   9px;
+    --island-radius-xs:   6px;
+    --island-shadow:      0 2px 10px rgba(75, 58, 40, 0.10);
+    --island-shadow-lift: 0 4px 18px rgba(75, 58, 40, 0.14);
+    /* 宿主所有圆角都走 calc(var(--radius-*) * var(--corner-radius-scale, 1))，
+       而 continuous-corners.css 把 scale 设成了 1.84。
+       不压回 1 的话，我设的 14px 实际会渲染成 25.8px。 */
+    --corner-radius-scale: 1;
+
+    /* 宿主结构 token（定义在 styles.css 的 :root，主题无关） */
+    --radius-xs: 5px;
+    --radius-sm: 8px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-input: 8px;
+    --radius-chat-surface: 14px;
+    --panel-card-radius: 14px;
+    --shadow-xs-soft: 0 2px 10px rgba(75, 58, 40, 0.10);
+    --shadow-xs: 0 1px 3px rgba(75, 58, 40, 0.10);
+    --shadow-sm-soft: 0 2px 8px rgba(75, 58, 40, 0.08);
+    --shadow: rgba(75, 58, 40, 0.14);
+
+    /* 宿主自己的主题变量：一次定全，所有表面吃同一套颜色。
+       宿主在 ChatTranscript / CardShell / browser-viewer 三个 chunk 里
+       暴露了 200+ 个变量，只改其中一部分就会出现“一半新一半旧”。 */
+    --paper-texture-surface: #FFFBF0;
+    --row-bg: rgba(255, 251, 240, 0);
+    --row-current-bg: rgba(94, 158, 92, 0.12);
+    --search-input-background: #FFFBF0;
+    --card-border-color: rgba(201, 178, 145, 0.45);
+    --card-border-width: 1px;
+    --input-card-border-color: rgba(201, 178, 145, 0.5);
+    --input-card-active-border-color: #5E9E5C;
+    --radius-chat-card: 14px;
+    --radius-chat-card-inner: 10px;
+    --session-actions-fade: rgba(255, 251, 240, 0.85);
+    --studio-banner-ink: #4B3A28;
+    --studio-banner-shade: rgba(245, 237, 220, 0.35);
+    --studio-banner-shadow: rgba(75, 58, 40, 0.12);
+    --studio-banner-white: #FFFBF0;
+    --chalkboard-titlebar-action-radius: 9px;
+    --chalkboard-titlebar-action-shadow: none;
+    --chalkboard-titlebar-action-veil: rgba(255, 251, 240, 0.6);
+    --chalkboard-embedded-surface-inner-radius: 14px;
+    --casual-agent-bg: rgba(255, 251, 240, 0.92);
+    --casual-user-bg: rgba(94, 158, 92, 0.16);
+    --casual-agent-fg: #4B3A28;
+    --casual-user-fg: #3B2D1E;
+    --tool-bg: rgba(75, 58, 40, 0.06);
+    --user-bg: rgba(94, 158, 92, 0.12);
+}
+
+/* ═══ 1. 表面层 ═══════════════════════════════════════════
+   一块表面一种材质。同一类的东西长一样，界面才「整」。 */
+
+/* 侧栏：跟主页面同一张壁纸，但图案要退后半步。
+   （2026-11-10 作者要「跟主页面的背景一样，有点图案」——
+   壁纸本来就铺在根上、聊天区那些微风岛图案就是它；是宿主给侧栏压了 78% 的米色才盖平的。
+   这里不自己铺图，改成让根上那张壁纸原样透上来，再用 backdrop 模糊把它推远；
+   遮罩用主题同色 0.72，比主区再多一点，图案不跟会话标题抢。
+   2026-11-10：作者反馈「侧栏比主页背景更清楚」——因为壁纸左侧那 300px 正好是强图案区
+   （房子、灯塔、村民头像、狮子），光加透明度不够，必须上模糊。）
+   实测：宿主那层 78% 米色在 .sidebar 上，得整个拿掉。 */
+html[data-theme="dongsen"] [class*="_fpSidebarHost_"] {
+    background-color: transparent !important;
+    background-image: none !important;
+    backdrop-filter: blur(3px) !important;
+}
+html[data-theme="dongsen"] .sidebar {
+    background-color: transparent !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+}
+/* 额外一层奶油纱：图案看得见，但比主区退后半步 */
+html[data-theme="dongsen"] [class*="_fpSidebarHost_"]::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(245, 237, 220, 0.80), rgba(245, 237, 220, 0.80)),
+        var(--island-wallpaper, url("themes/wallpaper.jpg"));
+    background-attachment: fixed, fixed !important;
+    background-repeat: no-repeat, no-repeat !important;
+    background-position: center center, center center !important;
+    background-size: cover, cover !important;
+    filter: blur(3px);
+}
+html[data-theme="dongsen"] [class*="_fpSidebarHost_"] > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* 左栏会话列表：条目是纸上的行，选中是草绿 */
+html[data-theme="dongsen"] [class*="_sessionItem_"] {
+    border-radius: var(--island-radius-sm) !important;
+    transition: background-color .16s ease, box-shadow .16s ease;
+}
+html[data-theme="dongsen"] [class*="_sessionItem_"]:hover {
+    background-color: rgba(255, 251, 240, 0.72) !important;
+}
+html[data-theme="dongsen"] [class*="_sessionItemActive_"] {
+    background-color: var(--island-leaf-wash) !important;
+    box-shadow: inset 3px 0 0 var(--island-leaf) !important;
+}
+html[data-theme="dongsen"] [class*="_sessionItemTitle_"] * {
+    color: var(--island-ink) !important;
+}
+html[data-theme="dongsen"] [class*="_sessionItemMeta_"] * {
+    color: var(--island-ink-faint) !important;
+}
+
+/* 分组标题（今天 / 本周）：褐色小字 + 一条虚线 */
+html[data-theme="dongsen"] [class*="_sessionSectionTitle_"],
+html[data-theme="dongsen"] [class*="_sessionSectionTitleMain_"] {
+    color: var(--island-ink-soft) !important;
+    letter-spacing: .06em;
+}
+html[data-theme="dongsen"] [class*="_sessionSectionTitle_"] {
+    border-bottom: 1px dashed var(--island-wood-line);
+    padding-bottom: 3px;
+}
+
+/* 搜索框 = 一圈木框（保留，这是侧栏里唯一的「框」）
+   素材必须用 8.5:1 的 slim-frame（900×106）——
+   之前误用 search-frame（520×124，4.19:1），塞进 8:1 的框里被横向拉扁。
+   框是方角的，所以框的圆角要归零，否则角被切掉只剩四个角碴。 */
+html[data-theme="dongsen"] [class*="_sessionSearchBox_"],
+html[data-theme="dongsen"] [class*="_sessionSearchInput_"] {
+    border-radius: 0 !important;
+}
+html[data-theme="dongsen"] [class*="_sessionSearchBox_"] {
+    background-image: var(--island-slim-frame, url("themes/slim-frame.png"));
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+html[data-theme="dongsen"] [class*="_sessionSearchInput_"] * {
+    color: var(--island-ink) !important;
+}
+
+/* 字标：不再垫木牌（那块像空括号），绿字直接印在纸上 */
+html[data-theme="dongsen"] [class*="_fpPrimaryAgentName_"] {
+    background: none !important;
+}
+html[data-theme="dongsen"] [class*="_fpPrimaryAgentName_"] * {
+    color: var(--island-leaf) !important;
+    font-family: Georgia, "Songti SC", serif;
+    letter-spacing: .04em;
+}
+
+/* 顶部页面切换：选中态是纸签（材质和木牌分开，层次才不单调） */
+html[data-theme="dongsen"] [class*="_chalkboardPageDotPill_"] {
+    background-image: var(--island-paper-tag, url("themes/paper-tag.png"));
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-color: transparent !important;
+    border-radius: var(--island-radius-sm) !important;
+    box-shadow: none !important;
+}
+html[data-theme="dongsen"] [class*="_chalkboardPageDotPill_"] * {
+    color: var(--island-ink) !important;
+}
+
+/* 底部用户条 = 一条奶白压边 */
+html[data-theme="dongsen"] [class*="_fpUserBar_"] {
+    background-color: rgba(255, 251, 240, 0.72) !important;
+    border-top: 1px solid var(--island-wood-soft);
+}
+
+/* 图标钮 = 淡奶油纸片，不套木牌（2026-12-03 由圆底改成 9px 圆角） */
+html[data-theme="dongsen"] [class*="_iconButton_"],
+html[data-theme="dongsen"] [class*="_fpUserIconBtn_"] {
+    background-color: rgba(255, 251, 240, 0.62) !important;
+    border-radius: var(--island-radius-sm) !important;
+    border: 1px solid var(--island-wood-soft) !important;
+    transition: background-color .16s ease, transform .16s ease;
+}
+html[data-theme="dongsen"] [class*="_iconButton_"]:hover,
+html[data-theme="dongsen"] [class*="_fpUserIconBtn_"]:hover {
+    background-color: var(--island-leaf-soft) !important;
+    transform: translateY(-1px);
+}
+
+/* 输入框 = 奶油纸卡 + 木边（聊天的主表面） */
+html[data-theme="dongsen"] [class*="_input-wrapper_"] {
+    background-color: rgba(255, 251, 240, 0.86) !important;
+    border: 1.5px solid var(--island-wood) !important;
+    border-radius: var(--island-radius) !important;
+    box-shadow: var(--island-shadow) !important;
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+html[data-theme="dongsen"] [class*="_input-wrapper_"]:focus-within {
+    /* 2026-11-11 作者：输入框那圈绿边跟樱花花条不搭。
+       常态边框是木色，聚焦时改成樱花粉（跟花条同一套色），光晕也换成粉调。 */
+    border-color: var(--island-sakura) !important;
+    box-shadow: var(--island-shadow), 0 0 0 3px rgba(243, 185, 203, 0.20) !important;
+}
+
+/* 工具钮 = 小纸片，hover 转绿（2026-12-03 由圆底改成 9px 圆角） */
+html[data-theme="dongsen"] [class*="_input-actions_"] button,
+html[data-theme="dongsen"] [class*="_toolButton_"] {
+    background-color: rgba(255, 251, 240, 0.7) !important;
+    border-radius: var(--island-radius-sm) !important;
+    border: 1px solid var(--island-wood-soft) !important;
+    transition: background-color .16s ease, transform .16s ease;
+}
+html[data-theme="dongsen"] [class*="_input-actions_"] button:hover,
+html[data-theme="dongsen"] [class*="_toolButton_"]:hover {
+    background-color: var(--island-leaf-soft) !important;
+    transform: translateY(-1px);
+}
+
+/* 思考块：褐色小字 */
+html[data-theme="dongsen"] [class*="_thinkingBlock_"] {
+    color: var(--island-ink-soft) !important;
+}
+
+/* 工具块 = 米色纸 + 左边一道木线 */
+html[data-theme="dongsen"] [class*="_toolGroup_"] {
+    background-color: var(--island-paper-2) !important;
+    border-left: 3px solid var(--island-wood) !important;
+    border-radius: var(--radius-sm) !important;
+    box-shadow: none !important;
+}
+html[data-theme="dongsen"] [class*="_toolTag_"],
+html[data-theme="dongsen"] [class*="_toolName_"] {
+    color: var(--island-ink-soft) !important;
+}
+
+/* 思考 / 工具折叠块 = 米色纸 + 左边一道木线（不是木牌） */
+html[data-theme="dongsen"] [class*="_processFoldSurface_"] {
+    background-color: var(--island-paper-2) !important;
+    border: none !important;
+    border-left: 3px solid var(--island-wood) !important;
+    border-radius: var(--island-radius-sm) !important;
+    box-shadow: none !important;
+}
+html[data-theme="dongsen"] [class*="_processFoldTitle_"] {
+    color: var(--island-ink-soft) !important;
+}
+html[data-theme="dongsen"] [class*="_processFoldTitle_"]::before {
+    content: none !important;
+}
+
+/* 右侧面板 = 奶油玻璃，标题垫木牌 */
+html[data-theme="dongsen"] [class*="_workspaceCardSurface_"] {
+    background-color: rgba(255, 251, 240, 0.78) !important;
+    border-radius: var(--island-radius) !important;
+}
+/* 面板标题用同一张生图木牌拆层：全宽同源木纹 + 原比例右端花饰。
+   花饰自带的木底向左渐隐，与下方木纹衔接，不再出现纯色/木纹硬切。
+   双 URL 兼容启动 link 与热注入 style 的不同基准；新素材必须先于 CSS 安装。 */
+html[data-theme="dongsen"] [class*="_tbTitle_"] {
+    background-image:
+        url("themes/panel-flower-blend.png"), url("panel-flower-blend.png"),
+        url("themes/panel-wood-repeat.png"), url("panel-wood-repeat.png");
+    background-repeat: no-repeat, no-repeat, repeat-x, repeat-x !important;
+    background-position: right center, right center, left center, left center !important;
+    background-size: auto 100% !important;
+    background-color: #EADCC0 !important;
+    border: 1px solid rgba(201, 178, 145, 0.6) !important;
+    border-radius: 10px !important;
+    color: var(--island-ink) !important;
+    box-shadow: none !important;
+    padding: 2px 40px 2px 12px !important;
+}
+html[data-theme="dongsen"] [class*="_tbTitle_"] * {
+    color: var(--island-ink) !important;
+}
+html[data-theme="dongsen"] [class*="_workspaceCardSurface_"] [class*="_tab_"] {
+    color: var(--island-ink-soft) !important;
+    border-radius: var(--island-radius-xs) !important;
+}
+html[data-theme="dongsen"] [class*="_workspaceCardSurface_"] [class*="_tab_"] * {
+    color: inherit !important;
+}
+html[data-theme="dongsen"] [class*="_workspaceCardSurface_"] [class*="_tab_"]:hover * {
+    color: var(--island-leaf) !important;
+}
+
+/* 后台任务面板 */
+html[data-theme="dongsen"] [class*="_agentActivityHeader_"],
+html[data-theme="dongsen"] [class*="_sectionTitle_"] {
+    color: var(--island-ink-soft) !important;
+    letter-spacing: .05em;
+}
+html[data-theme="dongsen"] [class*="_agentActivityRow_"] {
+    background-color: rgba(255, 251, 240, 0.6) !important;
+    border-radius: var(--island-radius-xs) !important;
+    border-left: 3px solid var(--island-leaf-soft) !important;
+}
+/* 「后台任务」列表里的小头像（2026-12-05 作者：子代理这块的头像框撤掉，别处不动）。
+   12-03 曾把这 20px 小头像改成 4px 方角去配方框花环；现在框撤了，
+   这里一并恢复宿主原样：50% 圆 + corner-shape: round。 */
+html[data-theme="dongsen"] [class*="_agentActivityAvatar_"],
+html[data-theme="dongsen"] [class*="_agentActivityAvatarImg_"] {
+    border-radius: 50% !important;
+    corner-shape: round !important;
+}
+
+/* 仓库 / 工作树那排控件 = 纸牌底 */
+html[data-theme="dongsen"] [class*="_cwdBtn_"],
+html[data-theme="dongsen"] [class*="_selectorTrigger_"] {
+    background-color: rgba(255, 251, 240, 0.72) !important;
+    border: 1px solid var(--island-wood-soft) !important;
+    border-radius: var(--island-radius-sm) !important;
+    color: var(--island-ink) !important;
+    box-shadow: none !important;
+}
+html[data-theme="dongsen"] [class*="_cwdBtn_"]:hover,
+html[data-theme="dongsen"] [class*="_selectorTrigger_"]:hover {
+    background-color: var(--island-leaf-soft) !important;
+}
+
+/* 亲亲会（闲聊）气泡：颜色走 --casual-* 变量，见上面的配色层 */
+
+/* ═══ 2. 焦点层 ═══════════════════════════════════════════
+   少而大：头像花环、输入框上沿的花环藤、发送徽章、Code 页的藤与樱花枝。 */
+
+/* 头像花环：宿主有一个专门的环元素，直接拿它当花环位 */
+html[data-theme="dongsen"] [class*="_fpPrimaryAgentAvatarRing_"] {
+    background-image: var(--island-frame-hana, url("themes/frame-hana.png"));
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: contain !important;
+}
+
+/* 头像花环：消息里的头像环挂在头像行的伪元素上 */
+html[data-theme="dongsen"] [class*="_avatarRow_"] {
+    position: relative;
+}
+html[data-theme="dongsen"] [class*="_avatarRow_"]::after {
+    content: "";
+    position: absolute;
+    left: -6px;
+    top: -6px;
+    width: 44px;
+    height: 44px;
+    background-image: var(--island-frame-hana, url("themes/frame-hana-thin.png"));
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    pointer-events: none;
+    z-index: 2;
+}
+/* 用户行：2026-11-09 新版把头像从行尾挪到了行首（现在是「头像 + 名字」并排），
+   花环也得跟着回左边，否则会正好扣在名字上。 */
+html[data-theme="dongsen"] [class*="_avatarRowUser_"]::after {
+    left: -6px;
+    right: auto;
+    background-image: var(--island-frame-user, url("themes/frame-user-thin.png"));
+}
+/* Code 页单独一套：Code 页只显伙伴头像，而且头像是方角（宿主把 --corner-radius-scale 归零），
+   圆花环套上去四个角会露出来。换方框花环，尺寸也收到 40px 贴合方角。
+   新变量还没写进页面时先退回聊天页那版，不出现无图的空窗。 */
+html[data-theme="dongsen"].island-page-code [class*="_avatarRow_"]::after {
+    left: -4px;
+    top: -4px;
+    width: 40px;
+    height: 40px;
+    background-image: var(--island-frame-hana-square, var(--island-frame-hana));
+}
+/* 子代理这块不套头像花环（2026-12-05 作者：只撤子代理的头像框）。
+   子代理卡与「后台任务」面板里的头像行都复用 _avatarRow_，会被上面 Code 页那条方框规则命中；
+   这三处容器里单独把花环伪元素关掉，聊天页与 Code 页正文的头像花环照旧。 */
+html[data-theme="dongsen"] [class*="_agentActivityItem_"] [class*="_avatarRow_"]::after,
+html[data-theme="dongsen"] [class*="_agentActivityDetails_"] [class*="_avatarRow_"]::after,
+html[data-theme="dongsen"] [class*="_subagentResourceCard_"] [class*="_avatarRow_"]::after,
+html[data-theme="dongsen"] [class*="_subagentPreviewTranscript_"] [class*="_avatarRow_"]::after {
+    content: none !important;
+    background-image: none !important;
+}
+html[data-theme="dongsen"] [class*="_composer_"] [data-appearance="circle"] {
+    background: none !important;
+}
+
+/* 聊天输入框上沿：一条樱花花环藤（画在卡外沿，不占卡内空间） */
+/* 聊天页输入框上沿花条
+   （2026-11-11 作者明确说过「你还是喜欢之前那版就在框上面那种」——
+   所以花条**骑在输入框上边框外侧**（top: -10px，只凸出一半），
+   不要挪到框内侧去（那样看着像「框在里头」）。
+   代价：这条花条占住输入框正上方那块地，
+   所以「滚到底」浮钮要抬高一格错开（见下面 ._scrollToBottomFab_）。
+   素材用超宽比例的细藤 garland-wide.png（1400×49，28:1）。 */
+/* 聊天页输入框上沿花条
+   （2026-11-11 作者：Code 页换成一朵雏菊之后，回头觉得聊天页这条「有点素」——
+   所以在细藤上再叠三朵错落的雏菊，让它繁起来，和 Code 页拉开档次。
+   素材：garland-wide.png 细藤打底 + corner-daisy.png 雏菊点缀。） */
+/* 聊天页输入框上沿花条
+   2026-11-11 作者两次纠正：
+   ① 「为啥这次动完 code 跟上一轮不一样了」——这条规则原来写成「有侧栏」，
+      而 Code 页在主窗口里也有侧栏，于是聊天页的花带也盖到了 Code 页头上；
+      现在用 :not(:has([data-card-instance-id="card:code-chat"])) 把 Code 页排除掉。
+   ② 「花条又没在框上，而是往下面一点了」——加雏菊后高度从 21 涨到 30，
+      底边就沉进框内；现在高度回 21px、top 回 -10px，雏钉在藤的高度范围内。
+   素材：garland-wide.png 细藤打底 + corner-daisy.png 雏菊点缀。 */
+/* 聊天半包围分两层：顶带缩在转角以内，两端渐隐藏入花叶，
+   转角维持贴竖边的原位置；顶带本身做了重叠接缝，避免平铺露出齐切口。 */
+html[data-theme="dongsen"]:not(.island-page-code) body:has([class*="_fpSidebarHost_"]) [class*="_input-wrapper_"]::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: -12px;
+    width: calc(100% - 24px);
+    height: 24px;
+    background-image: url("themes/chat-floral-top-soft.png?island-ready=2"), url("chat-floral-top-soft.png?island-ready=2");
+    background-size: 120px 24px;
+    background-repeat: repeat-x;
+    background-position: center top;
+    mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+    pointer-events: none;
+    z-index: 3;
+}
+html[data-theme="dongsen"]:not(.island-page-code) body:has([class*="_fpSidebarHost_"]) [class*="_input-wrapper_"]::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: -12px;
+    width: calc(100% + 14px);
+    height: 48px;
+    background-image:
+        url("themes/chat-floral-left-soft.png?island-ready=2"), url("chat-floral-left-soft.png?island-ready=2"),
+        url("themes/chat-floral-right-soft.png?island-ready=2"), url("chat-floral-right-soft.png?island-ready=2");
+    background-size: 39px 48px;
+    background-repeat: no-repeat;
+    background-position: left top, left top, right top, right top;
+    pointer-events: none;
+    z-index: 4;
+}
+/* 闲聊小窗（2026-12-05）：那边没有侧栏，上面两条靠着侧栏分页的规则挂不上，
+   所以单独给它补一份同款花藤。标记由 island-frame.js 按路径打上，只认 quick-chat.html。 */
+html[data-theme="dongsen"].island-page-quickchat [class*="_input-wrapper_"]::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: -12px;
+    width: calc(100% - 24px);
+    height: 24px;
+    background-image: url("themes/chat-floral-top-soft.png?island-ready=2"), url("chat-floral-top-soft.png?island-ready=2");
+    background-size: 120px 24px;
+    background-repeat: repeat-x;
+    background-position: center top;
+    mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+    pointer-events: none;
+    z-index: 3;
+}
+html[data-theme="dongsen"].island-page-quickchat [class*="_input-wrapper_"]::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: -12px;
+    width: calc(100% + 14px);
+    height: 48px;
+    background-image:
+        url("themes/chat-floral-left-soft.png?island-ready=2"), url("chat-floral-left-soft.png?island-ready=2"),
+        url("themes/chat-floral-right-soft.png?island-ready=2"), url("chat-floral-right-soft.png?island-ready=2");
+    background-size: 39px 48px;
+    background-repeat: no-repeat;
+    background-position: left top, left top, right top, right top;
+    pointer-events: none;
+    z-index: 4;
+}
+
+/* 天气装饰层：雨天的露珠与星芒（2026-12-01）。
+   花带和角饰把输入框那两个伪元素占满了，所以这层由 island-frame.js
+   插一个 span 到输入框里，再往里放五颗水珠和五颗星芒。
+   只有雨天挂，Code 页不挂；动画只碰 opacity / transform，走合成层，
+   十个元素不会把窗口拖慢。星芒关键帧是关键：前 64% 完全不可见，
+   71% 猛地弹出来并自转，90% 收回——平滑呼吸只会像心跳，不会像闪。 */
+html[data-theme="dongsen"] [class*="_input-wrapper_"] .island-sky-dew {
+    position: absolute;
+    top: -12px;
+    left: 12px;
+    right: 12px;
+    height: 24px;
+    pointer-events: none;
+    z-index: 4;
+    mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+}
+html[data-theme="dongsen"] .island-sky-dew b {
+    position: absolute;
+    display: block;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, rgba(255,255,255,.95) 0 30%, rgba(214,240,252,.55) 55%, rgba(150,205,232,.35) 100%);
+    box-shadow: none;
+    opacity: .8;
+}
+html[data-theme="dongsen"] .island-sky-dew i {
+    position: absolute;
+    display: block;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    background: radial-gradient(circle, #ffffff 0 26%, rgba(255,255,255,.9) 40%, rgba(196,236,255,.55) 58%, rgba(176,224,248,0) 78%);
+    clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+    transform: scale(0);
+    opacity: 0;
+    animation: island-dew-spark 3.2s cubic-bezier(.3,0,.3,1) infinite;
+}
+@keyframes island-dew-spark {
+    0%, 62%, 100% { transform: scale(0) rotate(0deg); opacity: 0; }
+    70%           { transform: scale(1.15) rotate(62deg); opacity: 1; }
+    78%           { transform: scale(.95) rotate(100deg); opacity: .95; }
+    88%           { transform: scale(0) rotate(130deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="dongsen"] .island-sky-dew i { animation-duration: 9s !important; }
+}
+/* Code 页也挂这层露珠星芒（2026-12-05）：往上抬一格，避开细藤与雏菊那一行。 */
+html[data-theme="dongsen"].island-page-code [class*="_input-wrapper_"] .island-sky-dew {
+    top: -32px;
+    height: 20px;
+    left: 12px;
+    right: 96px; /* 给右边那把伞让位，不然第一颗星芒正好闪在伞面上 */
+}
+/* 聊天页雨天的小伞（2026-12-05，2026-12-07 改几何）：两个伪元素都被花条占了，由 island-frame.js 插一个 span。
+   2026-12-07：作者说聊天页这把跟 Code 页那把不是一回事——Code 页的伞柄插在花条藤上、伞面 32px、
+   中心在花条右端内 38px；聊天页这把是 right:70px / top:-16px / 36px，整个漂在花条上方外侧。
+   现在改成同一套算法：中心 = 中线 + 花条半宽 - 38px，只把花条宽度从 Code 页的 min(600px,100%-24px)
+   换成聊天页的 calc(100% - 24px)。顶带顶边在 -12px，伞柄尖端落到 +2px，正好搭在藤上。 */
+html[data-theme="dongsen"] [class*="_input-wrapper_"] .island-sky-umbrella {
+    position: absolute;
+    left: 50%;
+    right: auto;
+    top: -30px;
+    margin-left: calc((100% - 24px) / 2 - 38px);
+    transform: translateX(-50%) rotate(42deg);
+    transform-origin: 50% 88%;
+    width: 32px;
+    height: 32px;
+    background-image: var(--island-sky-umbrella, url("themes/chat-sky-umbrella.png"));
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    pointer-events: none;
+    z-index: 6;
+}
+
+/* 发送钮 = 一枚有颜色的按钮：彩底 + 奶白剪影徽章 + 奶白字
+   （2026-11-10：原来是一块白底，跟奶油纸输入框融在一起，等于隐身；
+   右上角那枚小角标也孤零零的，改成按钮里面的图标。）
+   三个状态：发送=草绿+叶、停止=玫瑰粉+铃、插话=铃黄+小鸟。 */
+html[data-theme="dongsen"] [class*="_send-btn_"] {
+    position: relative;
+    background-color: #5E9E5C !important;
+    background-image: none !important;
+    border: 1.5px solid #47794A !important;
+    border-radius: 11px !important;
+    color: #FFFBF0 !important;
+    box-shadow: 0 1px 3px rgba(75, 58, 40, 0.18) !important;
+    padding-left: 27px !important;
+    transition: background-color .16s ease, transform .12s ease;
+}
+html[data-theme="dongsen"] [class*="_send-btn_"] * {
+    color: #FFFBF0 !important;
+}
+/* 徽章：按钮左侧的一枚剪影小图 */
+html[data-theme="dongsen"] [class*="_send-btn_"][class*="_send-btn_"]::before {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 15px;
+    background-image: var(--island-icon-send-leaf, url("themes/icon-send-leaf.png"));
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    pointer-events: none;
+    z-index: 2;
+}
+/* 宿主自己的箭头图标让位给徽章 */
+html[data-theme="dongsen"] [class*="_send-btn_"] svg {
+    display: none !important;
+}
+html[data-theme="dongsen"] [class*="_send-btn_"]:hover {
+    background-color: #4F8A4D !important;
+    transform: translateY(-1px);
+}
+/* 空输入时按钮是淡的，但**文字要看得见**——
+   2026-11-11 作者反馈：输入文字时发送按钮几乎看不见。
+   原因：通用规则把按钮内所有元素的颜色都写死成奶白（#FFFBF0），
+   disabled 的淡底（--island-leaf-soft）配奶白字 = 几乎消失。
+   改成淡木底 + 淡墨字，enabled 时仍然是草绿底 + 奶白字。 */
+html[data-theme="dongsen"] [class*="_send-btn_"]:disabled {
+    background-color: rgba(201, 178, 145, 0.34) !important;
+    border-color: rgba(201, 178, 145, 0.45) !important;
+    color: rgba(75, 58, 40, 0.55) !important;
+    opacity: 1 !important;
+}
+html[data-theme="dongsen"] [class*="_send-btn_"]:disabled * {
+    color: rgba(75, 58, 40, 0.55) !important;
+}
+/* 流式中 = 停止：玫瑰粉底 + 铃铛 */
+html[data-theme="dongsen"] [class*="_send-btn_"][class*="_is-streaming_"] {
+    background-color: #E7B5B1 !important;
+    border-color: #CF9A95 !important;
+    color: #653B3B !important;
+}
+html[data-theme="dongsen"] [class*="_send-btn_"][class*="_is-streaming_"] * {
+    color: #653B3B !important;
+}
+html[data-theme="dongsen"] [class*="_send-btn_"][class*="_send-btn_"][class*="_is-streaming_"]::before {
+    background-image: var(--island-icon-stop-bell, url("themes/icon-stop-bell.png"));
+}
+html[data-theme="dongsen"] [class*="_send-btn_"][class*="_is-streaming_"]:hover {
+    background-color: #DEAAA6 !important;
+}
+/* 插话 = 铃黄底 + 小鸟 */
+html[data-theme="dongsen"] [class*="_send-btn_"][class*="_is-steer_"] {
+    background-color: var(--island-bell) !important;
+    border-color: #C7912F !important;
+}
+html[data-theme="dongsen"] [class*="_send-btn_"][class*="_is-steer_"] * {
+    color: var(--island-ink) !important;
+}
+html[data-theme="dongsen"] [class*="_send-btn_"][class*="_send-btn_"][class*="_is-steer_"]::before {
+    background-image: var(--island-icon-steer-bird, url("themes/icon-steer-bird.png"));
+}
+/* ── 闲聊页专属（独立小窗口）────────────────────────────────
+   2026-11-11 作者验收提的三点：
+   ① 徽章改成奶白纸飞机 + 樱花（微风岛 + 一看就是"发出去"）
+   ② 可发送/不可发送做成三重差别：大小 24↔28、底色 纸皮↔草绿、徽章浓淡 0.45↔1 + 绿光晕
+   ③ 输入框 22px 圆角，边框从宿主的绿抢回来（木色常态 / 樱花粉聚焦）
+   跨窗口要生效得写在主题 CSS（dongsen.css），这里同步一份保持一致。 */
+html[data-theme="dongsen"] body [class*="_input-wrapper_"][class*="_feed-pill_"] {
+    background-color: rgba(255, 251, 240, 0.92) !important;
+    border: 1.5px solid var(--island-wood) !important;
+    border-radius: 22px !important;
+    box-shadow: var(--island-shadow) !important;
+}
+html[data-theme="dongsen"] body [class*="_input-wrapper_"][class*="_feed-pill_"]:focus-within {
+    border-color: var(--island-sakura) !important;
+    border-radius: 22px !important;
+    box-shadow: var(--island-shadow), 0 0 0 3px rgba(243, 185, 203, 0.22) !important;
+}
+/* 闲聊页输入框上沿：跟聊天页同族的半包围花饰，按小窗缩一档（0.7 倍）
+   2026-11-21 作者：「闲聊输入框还没有装饰」。
+   原来这里只有一条 150×5 的细藤——5px 高、92% 透明度，等于没画，
+   正是档案里「别用半透明块冒充装饰」那条的反例。
+   现在换成聊天页那套：顶带平铺（120×24 → 84×17）+ 左右角饰（39×48 → 26×32），
+   素材、形态与聊天页同族，尺寸按闲聊小窗缩一档，跟 Code 页那朵孤雏菊也区分得开。
+   选择器比聊天页多压两档（feed-pill 出现两次），保证在窄框里不被别处的规则顶掉。 */
+html[data-theme="dongsen"] body [class*="_input-wrapper_"][class*="_feed-pill_"]::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: -9px;
+    width: calc(100% - 18px);
+    height: 17px;
+    background-image: var(--island-floral-top, url("themes/chat-floral-top-soft.png")), url("chat-floral-top-soft.png");
+    background-size: 84px 17px;
+    background-repeat: repeat-x;
+    background-position: center top;
+    mask-image: linear-gradient(to right, transparent, #000 9px, #000 calc(100% - 9px), transparent);
+    pointer-events: none;
+    z-index: 3;
+    opacity: 1;
+}
+html[data-theme="dongsen"] body [class*="_input-wrapper_"][class*="_feed-pill_"]::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: -9px;
+    width: calc(100% + 10px);
+    height: 32px;
+    background-image:
+        var(--island-floral-left, url("themes/chat-floral-left-soft.png")), url("chat-floral-left-soft.png"),
+        var(--island-floral-right, url("themes/chat-floral-right-soft.png")), url("chat-floral-right-soft.png");
+    background-size: 26px 32px;
+    background-repeat: no-repeat;
+    background-position: left top, left top, right top, right top;
+    pointer-events: none;
+    z-index: 4;
+}
+html[data-theme="dongsen"] body [class*="_feed-pill_"] [class*="_send-btn_"] {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    padding: 0 !important;
+    border-radius: 9px !important;
+    corner-shape: none !important;
+    background-color: rgba(255, 251, 240, 0.95) !important;
+    border: 1.5px solid var(--island-wood) !important;
+    box-shadow: 0 1px 3px rgba(75, 58, 40, 0.12) !important;
+}
+html[data-theme="dongsen"] body [class*="_feed-pill_"] [class*="_send-btn_"]::before {
+    width: 18px !important;
+    height: 18px !important;
+    left: 4px !important;
+    background-image: var(--island-btn-plane, url("themes/btn-send-plane.png"));
+    opacity: 0.45 !important;
+}
+html[data-theme="dongsen"] body [class*="_feed-pill_"] [class*="_send-btn_"]:disabled {
+    width: 24px !important;
+    height: 24px !important;
+    min-width: 24px !important;
+    background-color: rgba(255, 251, 240, 0.70) !important;
+    border-color: rgba(201, 178, 145, 0.40) !important;
+    box-shadow: none !important;
+}
+html[data-theme="dongsen"] body [class*="_feed-pill_"] [class*="_send-btn_"][class*="_send-btn_"]:not(:disabled):not([aria-disabled="true"]) {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    background-color: #5E9E5C !important;
+    border-color: #47794A !important;
+    box-shadow: 0 2px 8px rgba(94, 158, 92, 0.42) !important;
+}
+html[data-theme="dongsen"] body [class*="_feed-pill_"] [class*="_send-btn_"][class*="_send-btn_"]:not(:disabled):not([aria-disabled="true"])::before {
+    opacity: 1 !important;
+}/* 群聊/闲聊页（既不是聊天页也不是 Code 页）单独一套
+   2026-11-11 作者：那个页面的发送钮比聊天页小，复用 26px 花簇显得过大，
+   而且输入文字时按钮几乎看不见。
+   这里用排除法（页面里既没有 card:home-chat 也没有 card:code-chat）定位它，
+   不靠猜页面 ID：换成小一号木牌纸皮钮 + 一枚 16px 的雏菊铃铛。 */
+html[data-theme="dongsen"] body [class*="_feed-pill_"] [class*="_send-btn_"]:not(:disabled),
+html[data-theme="dongsen"] [class*="_send-btn_"][data-appearance="circle"]:not(:disabled) {
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+    padding: 0 !important;
+    background-color: rgba(255, 251, 240, 0.94) !important;
+    background-image: none !important;
+    border: 1.5px solid var(--island-wood) !important;
+    border-radius: 9px !important;
+    color: var(--island-ink) !important;
+    box-shadow: none !important;
+}
+html[data-theme="dongsen"] body [class*="_feed-pill_"] [class*="_send-btn_"]:not(:disabled) * {
+    color: var(--island-ink) !important;
+}
+html[data-theme="dongsen"] body [class*="_feed-pill_"] [class*="_send-btn_"][class*="_send-btn_"]::before {
+    width: 16px;
+    height: 16px;
+    left: 5px;
+    background-image: var(--island-btn-code2, url("themes/btn-ornament-code2.png"));
+}
+
+/* ── 闲聊页输入框上沿花饰（2026-11-21）─────────────────────
+   闲聊页（侧栏「闲聊」那个页面）**不用**宿主那套 `_input-wrapper_`，
+   它有自己的 `_composer_` 组件：外框 `_composer_` 里装 `_body_`，
+   左边两个 `_toolButton_`（附件、表情），中间 `_field_` + `_input_`，右边圆形发送钮。
+   所以之前照着 `_input-wrapper_` / `_feed-pill_` 写的那些规则，一个都碰不到它——
+   这才是「加了装饰还是没有」的真正原因。
+   定位信号取 `:has([class*="_toolButton_"])`：只有闲聊这套有这个对钮，
+   比死记哈希稳（哈希每次升级都换）。装饰画在 `_composer_` 外沿，不占卡内空间。
+   尺寸比聊天页缩一档（顶带 120×24 → 96×19）：这个框只有一行高，
+   照搬 24px 会显得压称。不挂左右角饰——框子太矮，角饰会盖住左侧两个小钮。 */
+html[data-theme="dongsen"] [class*="_composer_"]:has([class*="_tool_"] > [class*="_toolButton_"])::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: -10px;
+    width: calc(100% - 20px);
+    height: 19px;
+    background-image: url("themes/chat-floral-top-soft.png"), url("chat-floral-top-soft.png");
+    background-size: 96px 19px;
+    background-repeat: repeat-x;
+    background-position: center top;
+    mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+    pointer-events: none;
+    z-index: 3;
+}
+
+/* 聊天页：按钮右上角挂一簇花（花哨）
+   2026-11-11 作者：别的页面（群聊/闲聊那种小输入框）复用了这簇 26px 的花，
+   挂在小按钮上显得过大 → 改成**只有聊天页（card:home-chat）才挂**，别的页面不挂。 */
+html[data-theme="dongsen"]:not(.island-page-code) body:has([class*="_fpSidebarHost_"]) [class*="_send-btn_"][class*="_send-btn_"]:not([data-appearance="circle"])::after {
+    content: "";
+    position: absolute;
+    top: -11px;
+    right: -9px;
+    width: 26px;
+    height: 26px;
+    background-image: var(--island-btn-chat, url("themes/btn-ornament-chat.png"));
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    pointer-events: none;
+    z-index: 4;
+}
+/* 通知横幅：奶油纸底、浅草细边，退在输入框花藤之后。
+   容器类名 `_plugin-banner-strip_7d162`；子元素类名里是 `-name-` `-text-` `-button-` `-close-`（带横杠），
+   所以用带下划线的 `_plugin-banner-strip_` 只会命中容器本身。 */
+html[data-theme="dongsen"] [class*="_plugin-banner-strip_"] {
+    position: relative;
+    background-color: rgba(255, 251, 240, 0.94) !important;
+    background-image: none !important;
+    border: 1px solid rgba(143, 170, 119, 0.45) !important;
+    /* 横幅就贴在输入框上沿，底边和输入框的上边框会叠成一条双线（看着像穿模）——
+       所以横幅不要底边、不要圆角尾巴、不要外溢阴影，像一块贴在输入框上方的木牌。 */
+    border-bottom: none !important;
+    border-radius: 12px 12px 0 0 !important;
+    box-shadow: none !important;
+    /* 横幅和输入框之间不留额外空白：
+       那段空白本来是防穿模留的，现在横幅已经没底边了，不需要留，紧贴着输入框上沿。 */
+    margin-bottom: 0 !important;
+    color: var(--island-ink) !important;
+}
+/* 移除原来的绿黄渐变竖条；不占位置，也不覆盖文字与操作。 */
+html[data-theme="dongsen"] [class*="_plugin-banner-strip_"]::before {
+    content: none !important;
+    display: none !important;
+}
+html[data-theme="dongsen"] [class*="_plugin-banner-strip-name_"] {
+    background-color: var(--island-leaf-wash) !important;
+    color: #47794A !important;
+    opacity: 1 !important;
+    font-weight: 700 !important;
+    padding: 2px 9px !important;
+    border-radius: 999px !important;
+}
+html[data-theme="dongsen"] [class*="_plugin-banner-strip-text_"] {
+    color: var(--island-ink) !important;
+}
+html[data-theme="dongsen"] [class*="_plugin-banner-strip-button_"] {
+    background-color: #E5EDD8 !important;
+    border: 1px solid rgba(94, 158, 92, 0.24) !important;
+    border-radius: 8px !important;
+    color: #46643E !important;
+    padding: 4px 12px !important;
+    box-shadow: none !important;
+}
+html[data-theme="dongsen"] [class*="_plugin-banner-strip-button_"]:hover:not(:disabled) {
+    background-color: #D8E5C7 !important;
+    border-color: #A8C98F !important;
+}
+html[data-theme="dongsen"] [class*="_plugin-banner-strip-close_"] {
+    color: var(--island-ink-soft) !important;
+    border-radius: 8px !important;
+}
+html[data-theme="dongsen"] [class*="_plugin-banner-strip-close_"]:hover:not(:disabled) {
+    background-color: var(--island-leaf-wash) !important;
+    opacity: 1 !important;
+}
+
+/* Code 页按钮：发送绿、停止红；装饰不得覆盖状态语义。
+   内层背景清空，文字跟随按钮当前状态。 */
+html[data-theme="dongsen"] [data-card-instance-id="card:code-chat"] [class*="_send-btn_"][class*="_send-btn_"] {
+    background-color: var(--island-code-send-bg, #5E9E5C) !important;
+    background-image: none !important;
+    border: 1px solid var(--island-code-send-border, #47794A) !important;
+    border-radius: 3px !important;
+    color: var(--island-code-send-text, #FFFBF0) !important;
+    box-shadow: none !important;
+    padding-left: 24px !important;
+}
+html[data-theme="dongsen"] [data-card-instance-id="card:code-chat"] [class*="_send-btn_"][class*="_send-btn_"] * {
+    background: transparent !important;
+    color: inherit !important;
+}
+html[data-theme="dongsen"] [data-card-instance-id="card:code-chat"] [class*="_send-btn_"]:is([data-mode="stop"], [class*="_is-streaming_"]) {
+    --island-code-send-bg: #E7B5B1;
+    --island-code-send-border: #CF9A95;
+    --island-code-send-text: #653B3B;
+}
+html[data-theme="dongsen"] [data-card-instance-id="card:code-chat"] [class*="_send-btn_"]:is([data-mode="stop"], [class*="_is-streaming_"]):hover {
+    --island-code-send-bg: #DEAAA6;
+}
+html[data-theme="dongsen"] [data-card-instance-id="card:code-chat"] [class*="_send-btn_"]:disabled {
+    --island-code-send-bg: rgba(201, 178, 145, 0.34);
+    --island-code-send-border: rgba(201, 178, 145, 0.45);
+    --island-code-send-text: rgba(75, 58, 40, 0.55);
+}
+html[data-theme="dongsen"] [data-card-instance-id="card:code-chat"] [class*="_send-btn_"][class*="_send-btn_"]::before {
+    width: 19px;
+    height: 19px;
+    left: 6px;
+    background-image: var(--island-btn-code2, url("themes/btn-ornament-code2.png"));
+}
+/* Code 以实际页标记为主，兼容 composer 不在 code-chat 卡片祖先内的布局。
+   只挂一朵小白花，与聊天页 26px 花簇区分；复用已有生图素材。 */
+html[data-theme="dongsen"].island-page-code body [class*="_send-btn_"][class*="_send-btn_"]:not([data-appearance="circle"])::after,
+html[data-theme="dongsen"] body [data-card-instance-id="card:code-chat"][data-card-instance-id="card:code-chat"] [class*="_send-btn_"][class*="_send-btn_"]:not([data-appearance="circle"])::after {
+    content: "" !important;
+    display: block !important;
+    position: absolute;
+    top: -6px;
+    right: -4px;
+    width: 15px;
+    height: 13px;
+    background-image: var(--island-daisy, url("themes/corner-daisy.png")),
+        var(--island-daisy, url("corner-daisy.png"));
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    pointer-events: none;
+    z-index: 4;
+}
+html[data-theme="dongsen"] [class*="_send-btn_"][class*="_is-steer_"]:hover {
+    background-color: #D9A63F !important;
+}
+
+/* Code 页：同一套主题，但收着来 —— 藤、樱花枝、方角纸皮，不要花环 */
+html[data-theme="dongsen"] [class*="_codeWelcomeTitle_"] {
+    color: var(--island-wood-deep) !important;
+    font-family: Georgia, "Songti SC", serif !important;
+    letter-spacing: .08em !important;
+}
+html[data-theme="dongsen"] [class*="_codeWelcomeTitle_"]::before {
+    content: "";
+    display: block;
+    width: 84px;
+    height: 100px;
+    margin: 0 auto 2px;
+    background-image: var(--island-sakura-sprig, url("themes/sakura-sprig.png"));
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center bottom;
+}
+html[data-theme="dongsen"] [data-card-instance-id="card:code-chat"] [class*="_input-wrapper_"] {
+    border-radius: 0 !important;
+    border-width: 1px !important;
+    border-color: var(--island-wood-soft) !important;
+    background-color: rgba(255, 251, 240, 0.72) !important;
+    box-shadow: none !important;
+}
+/* 顶栏那排小按钮（×、−、叠方块那组）
+   （2026-11-10 作者两次嫌「三个按钮的块块不好看」——
+   宿主给的是系统感的浮空圆角方块：按钮本体的 ::before 用 var(--sidebar-bg) 画底，
+   再加边框和圆角，看着像系统控件浮在纸上。
+   这三类都可能被用到：`_sdbBtn_`（卡片/聊天页顶栏）、`_tileTopBtn_`（卡片顶栏）、
+   `_windowControlsIsland_` 里的 button（窗口控制区）。
+   **关键**：宿主给这批按钮设了 `corner-shape: squircle`，
+   而 corner-shape 会盖住 border-radius 的效果——只写 border-radius 没用，必须先 corner-shape: none。
+   最终：图标按钮改成 26px 圆形木珠钮（奶油纸底 + 细木边 + 墨色图标），带文字的仍是圆角纸片。 */
+html[data-theme="dongsen"] [class*="_sdbBtn_"],
+html[data-theme="dongsen"] [class*="_tileTopBtn_"],
+html[data-theme="dongsen"] [class*="_windowControlsIsland_"] button {
+    background-color: rgba(255, 251, 240, 0.92) !important;
+    border: 1px solid rgba(201, 178, 145, 0.55) !important;
+    border-radius: 9px !important;
+    corner-shape: none !important;
+    box-shadow: 0 1px 3px rgba(75, 58, 40, 0.10) !important;
+    color: var(--island-ink-soft) !important;
+}
+/* 宿主在按钮本体上用 ::before 画了一个比按钮大 3px 的方形底
+   （`inset: calc(-1 * var(--card-top-btn-hover-inset,3px))`，background 是 var(--sidebar-bg)）——
+   那才是「块块」的真正来源：按钮本体改圆了，方块还在外面罩着。
+   （2026-11-10 实测：`_tileTopBtn_` 的按钮本体已经是 26×26，但看着还是方的。） */
+html[data-theme="dongsen"] [class*="_sdbBtn_"]::before,
+html[data-theme="dongsen"] [class*="_windowControlsIsland_"] button::before,
+html[data-theme="dongsen"] [class*="_tileTopBtn_"]:has(svg)::before,
+html[data-theme="dongsen"] [class*="_button_7e46c"]:has(svg)::before {
+    background-color: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    border-radius: var(--island-radius-sm) !important;
+    box-shadow: none !important;
+    content: none !important;
+}
+/* 纯图标按钮 → 圆角小纸片。
+   （2026-12-03 作者：圆形不好看。原来这里是 border-radius:50% + clip-path:circle()，
+   现在统一改成 26px 方片、9px 圆角，跟带字的纸片按钮同一套圆角语言，不再切圆。
+   clip-path 必须一起去掉，否则它还会把元素切成圆的。） */
+/* 窗口控制区那三个（−、叠方块、×）
+   （2026-11-10 实测：它们**不是 <button> 标签**，探针里查不到，
+   所以 `[class*="_windowControlsIsland_"] button` 一直没命中——
+   改用 `> *` 直接管 island 里的每个子元素，不依赖标签名。） */
+html[data-theme="dongsen"] [class*="_windowControlsIsland_"] [class*="_windowControlsIsland_"] > *,
+html[data-theme="dongsen"] [class*="_windowControlsIsland_"] [class*="_windowControlsIsland_"] > * > button,
+html[data-theme="dongsen"] [class*="_windowControlsIsland_"] [class*="_windowControlsIsland_"] > *:is(button),
+html[data-theme="dongsen"] [class*="_windowControlsIsland_"] [class*="_windowControlsIsland_"] button {
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+    min-height: 26px !important;
+    padding: 0 !important;
+    border-radius: var(--island-radius-sm) !important;
+    corner-shape: none !important;
+    clip-path: none !important;
+    appearance: none !important;
+    background-color: rgba(255, 251, 240, 0.92) !important;
+    border: 1px solid rgba(201, 178, 145, 0.55) !important;
+    box-shadow: none !important;
+    color: var(--island-ink-soft) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+html[data-theme="dongsen"] [class*="_windowControlsIsland_"] [class*="_windowControlsIsland_"] > *:hover,
+html[data-theme="dongsen"] [class*="_windowControlsIsland_"] [class*="_windowControlsIsland_"] > * > button:hover,
+html[data-theme="dongsen"] [class*="_windowControlsIsland_"] [class*="_windowControlsIsland_"] > *:is(button):hover,
+html[data-theme="dongsen"] [class*="_windowControlsIsland_"] [class*="_windowControlsIsland_"] button:hover {
+    background-color: var(--island-leaf-wash) !important;
+    border-color: var(--island-leaf-soft) !important;
+    color: var(--island-ink) !important;
+}
+html[data-theme="dongsen"] [class*="_windowControlsIsland_"] > *::before,
+html[data-theme="dongsen"] [class*="_windowControlsIsland_"] button::before {
+    content: none !important;
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+html[data-theme="dongsen"] [class*="_sdbBtn_"]:has(svg) svg,
+html[data-theme="dongsen"] [class*="_tileTopBtn_"]:has(svg) svg,
+html[data-theme="dongsen"] [class*="_windowControlsIsland_"] button:has(svg) svg {
+    width: 14px !important;
+    height: 14px !important;
+}
+html[data-theme="dongsen"] [class*="_sdbBtn_"]::before,
+html[data-theme="dongsen"] [class*="_windowControlsIsland_"] button::before {
+    background-color: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+html[data-theme="dongsen"] [class*="_sdbBtn_"]:hover,
+html[data-theme="dongsen"] [class*="_windowControlsIsland_"] button:hover {
+    background-color: var(--island-leaf-wash) !important;
+    border-color: var(--island-leaf-soft) !important;
+    color: var(--island-ink) !important;
+}
+html[data-theme="dongsen"] [class*="_sdbBtn_"] svg,
+html[data-theme="dongsen"] [class*="_windowControlsIsland_"] button svg {
+    color: var(--island-ink-soft) !important;
+    stroke-width: 2.1;
+}
+html[data-theme="dongsen"] [class*="_sdbBtn_"]:hover svg,
+html[data-theme="dongsen"] [class*="_windowControlsIsland_"] button:hover svg {
+    color: var(--island-ink) !important;
+}
+
+/* Code 页：花条要「简单一点」，但也别截断——
+   （2026-11-11 作者：密樱花带 200×25 嫌繁重；改成细藤截中间一段又嫌「被截断了、有点太短」）
+   解法：**细藤整条显示**（garland-wide 1400×49，28:1，两端是自然收尾的藤头，不截断），
+   宽 320px → 高只有 11px，薄、轻、完整。 */
+/* Code 页的花条：跟聊天页区分开（2026-11-11 作者「两个页面的花条基本一样，要能看出不同」）
+   聊天页 = 横贯 600px 的细藤，骑在输入框上边框外侧（热闹）
+   Code 页 = 一朵孤零零的白雏菊，贴在输入框内侧上沿正中（克制）
+   形态、位置、数量三重都不一样，一眼能分。 */
+/* Code 页承接原聊天页花条：600×21 细藤与三朵雏菊，原尺寸与上沿落点保留。 */
+/* Code 装饰独立生成：页标记生效后聊天规则会退出，不能借它的 content/定位。
+   输入框选择器重复一次，确保初始无页标记时也优先于聊天花带。 */
+html[data-theme="dongsen"].island-page-code body [class*="_input-wrapper_"][class*="_input-wrapper_"]::before,
+html[data-theme="dongsen"] body [data-card-instance-id="card:code-chat"] [class*="_input-wrapper_"][class*="_input-wrapper_"]::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 3;
+    background-image:
+        var(--island-daisy, url("themes/corner-daisy.png")),
+        var(--island-daisy, url("themes/corner-daisy.png")),
+        var(--island-daisy, url("themes/corner-daisy.png")),
+        var(--island-garland-wide, url("themes/garland-wide.png"));
+    width: 600px;
+    max-width: calc(100% - 24px);
+    height: 21px;
+    top: -10px;
+    background-size: 24px 17px, 21px 15px, 24px 17px, 100% 21px;
+    background-repeat: no-repeat;
+    background-position: center 0, 21% 2px, 79% 0, center bottom;
+    mask-image: none;
+    opacity: 1;
+}
+html[data-theme="dongsen"].island-page-code body [class*="_input-wrapper_"]::after,
+html[data-theme="dongsen"] body [data-card-instance-id="card:code-chat"] [class*="_input-wrapper_"]::after {
+    content: none !important;
+}
+/* 聊天与 Code 输入框底栏均保持轻量原生工具钮，含 App 快捷钮与模型选择。
+   不覆盖发送/停止按钮，也不改变工具按钮的尺寸与图标。 */
+html[data-theme="dongsen"] [class*="_input-bottom-bar_"] button:not([class*="_send-btn_"]) {
+    background-color: transparent !important;
+    background-image: none !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+html[data-theme="dongsen"] [class*="_input-bottom-bar_"] button:not([class*="_send-btn_"]):hover {
+    background-color: var(--overlay-subtle, rgba(94, 158, 92, 0.08)) !important;
+    transform: none;
+}
+html[data-theme="dongsen"] [data-card-instance-id="card:code-chat"] [class*="_processFoldSurface_"] {
+    border-left-width: 2px !important;
+}
+
+/* ═══ 3.5 新版控件接管（2026-11-09 改版）════════════════════════
+   改版把一批控件的类名换了，老规则还在但已经匹配不到，新控件就裸着：
+     _processFoldSurface_ → _foldMessage_ / _surface_
+     _iconButton_         → _button_
+     _thinkingBlock_      → _rowThinking_ / _rowProgress_
+   这一节把它们重新拉回微风岛的材质语言。 */
+
+/* 思考 / 工具折叠条 = 米色纸 + 左边一道木线 */
+html[data-theme="dongsen"] [class*="_foldMessage_"] [class*="_surface_"] {
+    background-color: rgba(250, 244, 230, 0.92) !important;
+    border-left: 3px solid var(--island-wood) !important;
+    border-radius: var(--island-radius-sm) !important;
+    box-shadow: none !important;
+}
+html[data-theme="dongsen"] [class*="_summaryLead_"],
+html[data-theme="dongsen"] [class*="_tickerLine_"],
+html[data-theme="dongsen"] [class*="_rowThinking_"],
+html[data-theme="dongsen"] [class*="_rowProgress_"] {
+    color: var(--island-ink-soft) !important;
+}
+
+/* 图标钮（新版统一叫 _button_）= 淡奶油纸片 + 细木边（2026-12-03 由圆底改成 9px 圆角） */
+html[data-theme="dongsen"] [class*="_button_"] {
+    background-color: rgba(255, 251, 240, 0.7) !important;
+    border: 1px solid var(--island-wood-soft) !important;
+    border-radius: var(--island-radius-sm) !important;
+    color: var(--island-ink) !important;
+    box-shadow: none !important;
+    transition: background-color .16s ease, transform .16s ease;
+}
+html[data-theme="dongsen"] [class*="_button_"]:hover {
+    background-color: var(--island-leaf-soft) !important;
+    transform: translateY(-1px);
+}
+
+/* 闲聊发送：实机 _send_ 容器内 circle 按钮，左右统一 30px。
+   重复底类用于压过旧的禁用/可用尺寸规则，不改主聊天和 Code 默认形态。 */
+html[data-theme="dongsen"] body [class*="_send_"] > button[class*="_send-btn_"][class*="_send-btn_"][class*="_send-btn_"][data-appearance="circle"]:is(:disabled, :enabled) {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    min-height: 30px !important;
+    max-width: 30px !important;
+    max-height: 30px !important;
+    box-sizing: border-box !important;
+    padding: 0 !important;
+    flex: 0 0 30px !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+html[data-theme="dongsen"] body [class*="_send_"] > button[class*="_send-btn_"][class*="_send-btn_"][class*="_send-btn_"][data-appearance="circle"]:is(:disabled, :enabled)::before {
+    left: 50% !important;
+    top: 50% !important;
+    transform: translate(-50%, -50%) !important;
+}
+
+/* 设置页的保存按钮：一套外观管到底。
+   （2026-12-03 作者：助手页那个深绿保存好看，「我这页」和其他页却是浅绿药丸，要统一。）
+   宿主的保存按钮是同一个带状态反馈的组件，类名含 `_button_70130`，助手页那个另带 testid；
+   其他设置页里有的是原生 primary 按钮（宽扁元素上 50% 圆角看着就是一颗浅绿药丸）。
+   两种写法都盖住，用同一套深绿纸片。 */
+html[data-theme="dongsen"] button[data-testid="agent-name-save"],
+html[data-theme="dongsen"] [data-testid="settings-modal-overlay"] button:is([class*="_button_70130"], [data-variant="primary"], [class*="_primary_"], [class*="_submitButton_"]) {
+    min-width: 96px !important;
+    height: 32px !important;
+    padding: 0 20px !important;
+    background: #5E9E5C !important;
+    border: 1px solid #47794A !important;
+    border-radius: 8px !important;
+    corner-shape: none !important;
+    clip-path: none !important;
+    color: #FFFBF0 !important;
+    font-weight: 600 !important;
+    box-shadow: 0 2px 3px rgba(71, 121, 74, 0.13) !important;
+    transform: none !important;
+}
+html[data-theme="dongsen"] button[data-testid="agent-name-save"]:hover:not(:disabled),
+html[data-theme="dongsen"] [data-testid="settings-modal-overlay"] button:is([class*="_button_70130"], [data-variant="primary"], [class*="_primary_"], [class*="_submitButton_"]):hover:not(:disabled) {
+    background: #518C50 !important;
+    border-color: #3F6B40 !important;
+    transform: none !important;
+}
+html[data-theme="dongsen"] button[data-testid="agent-name-save"]:active:not(:disabled),
+html[data-theme="dongsen"] [data-testid="settings-modal-overlay"] button:is([class*="_button_70130"], [data-variant="primary"], [class*="_primary_"], [class*="_submitButton_"]):active:not(:disabled) {
+    background: #47794A !important;
+    box-shadow: none !important;
+}
+html[data-theme="dongsen"] button[data-testid="agent-name-save"]:focus-visible,
+html[data-theme="dongsen"] [data-testid="settings-modal-overlay"] button:is([class*="_button_70130"], [data-variant="primary"], [class*="_primary_"], [class*="_submitButton_"]):focus-visible {
+    outline: 2px solid rgba(94, 158, 92, 0.4) !important;
+    outline-offset: 3px;
+}
+html[data-theme="dongsen"] button[data-testid="agent-name-save"]:disabled,
+html[data-theme="dongsen"] [data-testid="settings-modal-overlay"] button:is([class*="_button_70130"], [data-variant="primary"], [class*="_primary_"], [class*="_submitButton_"]):disabled {
+    background: #DCE8D4 !important;
+    border-color: #BDCFB2 !important;
+    color: #71836A !important;
+    box-shadow: none !important;
+}
+
+/* 兼容已打开窗口里的旧脚本；新脚本只记后台诊断，不创建提示元素。 */
+#__island_frame_badge {
+    display: none !important;
+}
+
+/* 发送钮的配色在上面「焦点层」统一处理了，这里不再重复 */
+
+/* 模型胶囊 = 一张纸签 */
+html[data-theme="dongsen"] [class*="_model-pill_"] {
+    background-color: rgba(255, 251, 240, 0.8) !important;
+    border: 1px solid var(--island-wood-soft) !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+}
+html[data-theme="dongsen"] [class*="_model-pill_"] * {
+    color: var(--island-ink) !important;
+}
+
+/* 滚到底的浮钮 = 奶油圆底 + 木边（原来纯白，在壁纸上很跳）
+   宿主把它定位在聊天区正下方居中，正好压在输入框的花环藤中间，
+   所以往右挪一段，落到输入框右上角外侧。 */
+html[data-theme="dongsen"] [class*="_scrollToBottomFab_"] {
+    background-color: rgba(255, 251, 240, 0.94) !important;
+    border: 1px solid var(--island-wood) !important;
+    border-radius: 50% !important;
+    box-shadow: var(--island-shadow) !important;
+    color: var(--island-ink) !important;
+    /* 2026-11-11：原来这里写死 margin-left: 300px 把浮钮推到右边，
+       是为了躲开输入框正中那条花条；作者要求浮钮回正中间。
+       现在花条骑在输入框上边框外侧、正中那段会跟浮钮重叠，
+       所以浮钮水平回中间、垂直抬高 42px 错开花条。
+       水平位移别再用 margin 硬挪（会破坏宿主自己的居中定位）。 */
+    margin-left: 0 !important;
+    margin-top: -62px !important;
+}
+html[data-theme="dongsen"] [class*="_scrollToBottomFab_"] * {
+    color: var(--island-ink-soft) !important;
+}
+/* Code 页：浮钮回正中间（2026-11-11 作者指出它错位了）
+   —— 聊天页因为输入框上沿有 600px 的花条，浮钮居中会压住它，所以那边要往右挪；
+   Code 页的浮钮原版就在正中间，我们那个 margin-left: 300px 是给聊天页用的，
+   在 Code 页把它顶到了右上角，这里取消掉。 */
+html[data-theme="dongsen"] [data-card-instance-id="card:code-chat"] [class*="_scrollToBottomFab_"] {
+    margin-left: 0 !important;
+    margin-top: 0 !important;
+}
+
+/* 消息里的名字：花环比 32px 头像宽出一圈，名字得往后让一让，
+   不然会被花环的叶子蹭到（新版行内是「头像 + 名字」并排）。
+   2026-11-28 花环缩到 44px（外扩 6px），让出的距离跟着从 14px 收到 11px。 */
+html[data-theme="dongsen"] [class*="_avatarName_"] {
+    margin-left: 11px !important;
+}
+
+/* 聊天页顶栏的标题与副标题：宋体，跟侧栏字标一个气质 */
+html[data-theme="dongsen"] [class*="_chatTitleStack_"] {
+    font-family: Georgia, "Songti SC", serif !important;
+    color: var(--island-ink) !important;
+}
+
+/* 侧栏导航选中态：跟会话列表一个语言（草绿淡底 + 木边） */
+html[data-theme="dongsen"] .sidebar-activity-bar[data-selected] {
+    background-color: var(--island-leaf-wash) !important;
+    border: 1px solid var(--island-wood-soft) !important;
+    border-radius: var(--island-radius-sm) !important;
+    box-shadow: none !important;
+}
+html[data-theme="dongsen"] .sidebar-activity-bar[data-selected] * {
+    color: var(--island-leaf) !important;
+}
+html[data-theme="dongsen"] .sidebar-activity-bar:hover {
+    background-color: rgba(255, 251, 240, 0.6) !important;
+    border-radius: var(--island-radius-sm) !important;
+}
+
+/* ═══ 4.5 生图素材接入（2026-11-09 新一批）════════════════════
+   这批是新生成的微风岛小物：樱花藤、木牌、铃铛、算盘、风车、纸鹤、小电视。
+   尺寸按最终显示尺寸设计：图标一律 20px 上下，太小会糊成一团。 */
+
+/* 顶栏左端一段樱花藤，标题往右让一让 */
+html[data-theme="dongsen"] [class*="_chatTitleBar_"] {
+    position: relative;
+}
+html[data-theme="dongsen"] [class*="_chatTitleBar_"]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 150px;
+    height: 16px;
+    background-image: var(--island-title-garland, url("themes/title-garland.png"));
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: left center;
+    pointer-events: none;
+}
+html[data-theme="dongsen"] [class*="_chatTitleStack_"] {
+    margin-left: 162px !important;
+}
+
+/* 输入框工具钮：把 lucide 线稿换成微风岛小物
+   （+ 号保留——它本身就清楚，换了反而认不出） */
+html[data-theme="dongsen"] [class*="_input-wrapper_"] [class*="_tools_"] svg.lucide-sparkle,
+html[data-theme="dongsen"] [class*="_input-wrapper_"] [class*="_tools_"] svg.lucide-terminal,
+html[data-theme="dongsen"] [class*="_input-wrapper_"] [class*="_tools_"] svg.lucide-rotate-ccw,
+html[data-theme="dongsen"] [class*="_input-wrapper_"] [class*="_tools_"] svg.lucide-message-square {
+    width: 21px;
+    height: 21px;
+    color: transparent !important;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+}
+html[data-theme="dongsen"] [class*="_input-wrapper_"] [class*="_tools_"] svg.lucide-sparkle {
+    background-image: var(--island-icon-abacus, url("themes/icon-abacus.png"));
+}
+html[data-theme="dongsen"] [class*="_input-wrapper_"] [class*="_tools_"] svg.lucide-terminal {
+    background-image: var(--island-icon-tv, url("themes/icon-tv.png"));
+}
+html[data-theme="dongsen"] [class*="_input-wrapper_"] [class*="_tools_"] svg.lucide-rotate-ccw {
+    background-image: var(--island-icon-windmill, url("themes/icon-windmill.png"));
+}
+html[data-theme="dongsen"] [class*="_input-wrapper_"] [class*="_tools_"] svg.lucide-message-square {
+    background-image: var(--island-icon-crane, url("themes/icon-crane.png"));
+}
+
+/* 字标那一行往下让一让：木牌正好卡在侧栏顶边（标题栏分界线）下面，
+   贴着那道线看着挤（2026-11-10 作者指出来的）。 */
+html[data-theme="dongsen"] [class*="_fpPrimaryAgentRow_"] {
+    padding-top: 9px !important;
+}
+
+/* 侧栏字标 = 一块木头招牌，招牌边上挂一枚小铃铛
+   （底牌铺在外层按钮上：字标那个 span 本身是透明的） */
+html[data-theme="dongsen"] [class*="_fpPrimaryAgentWordmarkButton_"] {
+    position: relative;
+    background: none !important;
+}
+/* 牌匾铺在字标那个 span 上：它默认是 inline，inline 盒铺不上背景，
+   得先改成 inline-block 才有正经的盒子。 */
+html[data-theme="dongsen"] [class*="_fpPrimaryAgentName_"] {
+    display: inline-block !important;
+    padding: 2px 26px !important;
+    background-image: var(--island-sign, url("themes/sign-pale-wood.png")) !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    border-radius: 8px !important;
+}
+
+/* 侧栏字标右边挂一枚小铃铛 */
+html[data-theme="dongsen"] [class*="_fpPrimaryAgentName_"]::after {
+    content: "";
+    display: inline-block;
+    width: 13px;
+    height: 16px;
+    margin-left: 10px;
+    vertical-align: -3px;
+    background-image: var(--island-icon-bell, url("themes/icon-bell.png"));
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+/* 招牌左边飞一只小纸鹤 */
+html[data-theme="dongsen"] [class*="_fpPrimaryAgentName_"]::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    background-image: var(--island-icon-crane, url("themes/icon-crane.png")) !important;
+    background-size: contain !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    pointer-events: none;
+}
+
+/* ═══ 4. 细节层 ═══════════════════════════════════════════ */
+
+/* 滚动条：Hana 开了 OverlayScrollbar，伪元素无效，
+   只有标准属性 scrollbar-color 认，而且只能纯色不能上图片。 */
+html[data-theme="dongsen"] *,
+html[data-theme="dongsen"] *::before,
+html[data-theme="dongsen"] *::after {
+    scrollbar-width: var(--island-scrollbar-width, auto) !important;
+    scrollbar-color: var(--island-scrollbar-thumb, auto) var(--island-scrollbar-track, auto) !important;
+}
+html[data-theme="dongsen"] {
+    --island-scrollbar-width: 12px;
+    --island-scrollbar-thumb: #C9B291;
+    --island-scrollbar-track: rgba(201, 178, 145, 0.12);
+}
+/* 宿主刻意用 scrollbar-width:none 藏起来的容器，按回去（前缀匹配，不受哈希影响） */
+html[data-theme="dongsen"] [class*="_agent-cards_"],
+html[data-theme="dongsen"] [class*="_agent-cards-expanded_"],
+html[data-theme="dongsen"] [class*="_agentTabsShell_"],
+html[data-theme="dongsen"] [class*="_attachmentRow_"],
+html[data-theme="dongsen"] [class*="_categoryTabs_"],
+html[data-theme="dongsen"] [class*="_channelInputBox_"],
+html[data-theme="dongsen"] [class*="_input-box_"],
+html[data-theme="dongsen"] [class*="_l1Tabs_"],
+html[data-theme="dongsen"] [class*="_mediaOutputStrip_"],
+html[data-theme="dongsen"] [class*="_messages_"],
+html[data-theme="dongsen"] [class*="_nav_"],
+html[data-theme="dongsen"] [class*="_scrollport_"],
+html[data-theme="dongsen"] [class*="_tabList_"],
+html[data-theme="dongsen"] [class*="_timelineList_"],
+html[data-theme="dongsen"] [class*="_track_"] {
+    scrollbar-width: none !important;
+}
+
+/* 闲聊气泡的角：木色描边收细 */
+html[data-theme="dongsen"] [class*="_cornerAgentTop_"],
+html[data-theme="dongsen"] [class*="_cornerAgentBottom_"] {
+    filter: sepia(.15) saturate(1.05);
+}
+
+/* ── 2026-11-26：修「页面总览」弹层被侧栏压住 ─────────────
+   现象：点顶栏那个「…」弹出的页面总览，跟侧栏内容叠在一起，鼠标只能点中侧栏。
+   原因：弹层挂在 ._chalkboardPageBar_（z-index:6）里，而 .sidebar 是 z-index:10；
+   微风岛主题下两者位置重叠，侧栏整层压在弹层上面，点击也被吃掉。
+     （内置主题如草香不报，是因为它们不会让弹层与侧栏重叠。）
+   做法：把页面条本身抬到侧栏之上；仅微风岛主题需要。
+   排查时临时加的两条结构染色 outline（橙／青 4px 框）2026-12-03 已删，
+   它们会在抽屉层和弹层外面画出青条橙框，不能留在正式皮肤里。 */
+[data-theme="dongsen"] [data-page-switcher] {
+    z-index: 70 !important;
+}
+
+/* ══ 微风岛 · 欢迎页大头像装饰（2026-12-18）══════════════════════════
+   两套：crown 水彩花冠+蝴蝶 / shell 贝壳海浪边；
+   由 island-frame.js 的 ensureWelcomeDeco() 插 span.welcome-deco-sen 跟着 100px 头像走。 */
+.welcome-deco-sen {
+    position: fixed;
+    display: block;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 100%;
+    z-index: 6;
+}
+.welcome-deco-sen[data-mode="crown"] { background-image: url("themes/welcome-dongsen-crown.png"); }
+.welcome-deco-sen[data-mode="shell"] { background-image: url("themes/welcome-dongsen-shell.png"); }
+
+/* Hana 设置 → 外观 → 主题：小妆匣两张主题卡的预览底图。
+   island-frame.css 在宿主里常驻，不靠当前主题的 CSS，所以没选中的那张卡也有景；
+   父级 html [class*="_theme-card_"] 对上宿主主题选项按钮，两张卡各自压一层奶油遮罩保证字清楚。 */
+html [class*="_theme-card_"][data-theme="dongsen"] {
+    background-image:
+        linear-gradient(rgba(245, 237, 220, 0.62), rgba(245, 237, 220, 0.62)),
+        url("data:image/webp;base64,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");
+    background-size: cover, cover;
+    background-position: center center, center center;
+    background-repeat: no-repeat, no-repeat;
+}
+html [class*="_theme-card_"][data-theme="dongli"] {
+    background-image:
+        linear-gradient(rgba(248, 240, 220, 0.78), rgba(248, 240, 220, 0.78)),
+        url("data:image/webp;base64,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");
+    background-size: cover, cover;
+    background-position: center center, center center;
+    background-repeat: no-repeat, no-repeat;
+}

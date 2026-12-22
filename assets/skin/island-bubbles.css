@@ -1,0 +1,74 @@
+/* 小妆匣 · 微风岛（dongsen）主题的气泡样式。
+   从 island-frame.css 拆出来：只有小妆匣设置的「气泡样式」开关开着时，/api/css 才把它发下去；
+   关着就不发，把气泡让给知意里挑的皮肤。 */
+
+/* 我发出去的消息：手绘气泡（2026-12-01 二次重做，作者反馈两件事：Code 页那根线发虚像像素边、两页气泡里空得太多）。
+   根因：位图九切片里，border-width 同时是「装饰区」和「内边距」——
+   想贴紧文字就得把边宽压到十几像素，角上的叶子和铃铛就糊成一团；
+   不压又空一大圈。细线那一版更惨：源图上 2px 的线缩到 22px 边宽只剩半个像素，渲染出来是虚的。
+   现做法：气泡体改 CSS 画——边线恒定 1.5px、圆角恒定 16px、内边距自己定，
+   与分辨率无关，怎么缩都不会发虚；
+   角上的叶子和铃铛从生图里单独裁成透明小图（`island-orn-leaf.png` / `island-orn-bell.png`），
+   用 ::before 铺两层背景贴在边框上。
+   气泡是作者自己那侧发出去的消息。2026-12-01 又改一次：作者说那个小尾巴看着难看，干脆去掉——
+   现在两页都是干净的圆角矩形，靠边线和底色跟裸文字拉开距离，不再靠尾巴。 */
+html[data-theme="dongsen"] [class*="_messageUser_"] {
+    position: relative !important;
+    background: #FCF5E6 !important;
+    border: 1.5px solid #7E5735 !important;
+    border-radius: 16px !important;
+    corner-shape: round !important;
+    border-image: none !important;
+    box-shadow: none !important;
+    padding: 7px 14px !important;
+    min-width: 72px !important;
+}
+html[data-theme="dongsen"] [class*="_messageUser_"]::before {
+    content: "" !important;
+    position: absolute !important;
+    width: 23px !important;
+    height: 23px !important;
+    left: -9px !important;
+    bottom: -7px !important;
+    pointer-events: none !important;
+    background: var(--island-orn-leaf, url("themes/island-orn-leaf.png")) no-repeat center/contain !important;
+    transform: rotate(-45deg) !important;
+}
+html[data-theme="dongsen"] [class*="_messageUser_"]::after {
+    content: "" !important;
+    position: absolute !important;
+    width: 23px !important;
+    height: 23px !important;
+    right: -6px !important;
+    top: -8px !important;
+    pointer-events: none !important;
+    background: var(--island-orn-bell, url("themes/island-orn-bell.png")) no-repeat center/contain !important;
+}
+
+/* Code 页收着来：一根 1px 细线加两枚小饰物，没尾巴。工作台页面字多，装饰比聊天页还小一号。 */
+html[data-theme="dongsen"].island-page-code [class*="_messageUser_"] {
+    border: 1px solid #B08A63 !important;
+    border-radius: 15px !important;
+    corner-shape: round !important;
+    padding: 7px 13px !important;
+    min-width: 66px !important;
+}
+html[data-theme="dongsen"].island-page-code [class*="_messageUser_"]::before {
+    width: 19px !important;
+    height: 19px !important;
+    left: -8px !important;
+    bottom: -6px !important;
+    background: var(--island-orn-twig, url("themes/island-orn-twig.png")) no-repeat center/contain !important;
+    transform: rotate(-40deg) !important;
+}
+html[data-theme="dongsen"].island-page-code [class*="_messageUser_"]::after {
+    content: "" !important;
+    position: absolute !important;
+    width: 19px !important;
+    height: 19px !important;
+    right: -5px !important;
+    top: -6px !important;
+    pointer-events: none !important;
+    background: var(--island-orn-sakura, url("themes/island-orn-sakura.png")) no-repeat center/contain !important;
+    transform: rotate(30deg) !important;
+}

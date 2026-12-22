@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="小妆匣导航图标">
+  <g fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M122 50c-8-14-26-24-40-18-10 4-10 22 2 28 14 7 28 0 38-10Z"/>
+    <path d="M134 50c8-14 26-24 40-18 10 4 10 22-2 28-14 7-28 0-38-10Z"/>
+    <circle cx="128" cy="51" r="8" fill="currentColor" stroke="none"/>
+    <rect x="52" y="50" width="152" height="84" rx="24"/>
+    <circle cx="128" cy="92" r="30" stroke-width="12"/>
+    <g fill="currentColor" stroke="none">
+      <circle cx="128" cy="92" r="9"/>
+      <circle cx="128" cy="77" r="8"/>
+      <circle cx="142" cy="87" r="8"/>
+      <circle cx="137" cy="104" r="8"/>
+      <circle cx="119" cy="104" r="8"/>
+      <circle cx="114" cy="87" r="8"/>
+    </g>
+    <rect x="38" y="148" width="180" height="82" rx="24"/>
+    <path d="M44 172h168" stroke-width="12"/>
+    <circle cx="128" cy="198" r="10" fill="currentColor" stroke="none"/>
+  </g>
+</svg>
