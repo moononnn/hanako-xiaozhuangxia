@@ -1134,3 +1134,20 @@ html[data-theme="dongli"]:not(.island-page-code):not(.island-page-quickchat) bod
 html[data-theme="dongli"]:not(.island-page-code):not(.island-page-quickchat) body:has([class*="_plugin-banner-strip_"]) [class*="_input-wrapper_"] .dongli-sky {
     bottom: calc(100% + 2px + var(--dl-banner-lift, 44px)) !important;
 }
+
+/* Code 页的麦穗栅栏同样躲提醒条（2026-12-23）：Code 页输入框上沿是一条 452px 麦穗栅栏
+   （_input-wrapper_::before，top:-24px 骑在框沿上），提醒条探出来会把它整条压住。
+   聊天页的农场小景已经会抬，这里让 Code 页也按同样的方式抬到提醒条上方；
+   雨天/雪天的雨丝雪粒层（.dongli-sky-code，原本 top:-50px、高 48px）跟着栅栏一起抬。
+   --dl-banner-lift 仍由 island-frame.js 的 syncDongliBannerLift 量好写在输入框上，脚本没跑到时按 44px 兜底。 */
+html[data-theme="dongli"].island-page-code body:has([class*="_plugin-banner-strip_"]) [class*="_input-wrapper_"]::before,
+html[data-theme="dongli"].island-page-code body:has([class*="_plugin-banner-strip_"]) [data-composer][class*="_composer_"]::before {
+    top: auto !important;
+    bottom: calc(100% + 2px + var(--dl-banner-lift, 44px)) !important;
+}
+html[data-theme="dongli"].island-page-code body:has([class*="_plugin-banner-strip_"]) [class*="_input-wrapper_"] .dongli-sky-code,
+html[data-theme="dongli"].island-page-code body:has([class*="_plugin-banner-strip_"]) [class*="_input-wrapper_"] .dongli-rain-code,
+html[data-theme="dongli"].island-page-code body:has([class*="_plugin-banner-strip_"]) [class*="_input-wrapper_"] .dongli-snow-code {
+    top: auto !important;
+    bottom: calc(100% + 2px + var(--dl-banner-lift, 44px)) !important;
+}
