@@ -41,7 +41,7 @@ test('仅Code使用的旧上传缺旁注仍保留名字', () => withStore((store
 }));
 test('两页画布和侧栏各用自己的图片与颜色', () => {
   const css=buildPreferencesCss({...fresh(),color:'#DCEBEE',codeColor:'#E4EFDA'},{chat:'http://localhost/chat.webp',code:'http://localhost/code.webp'});
-  assert.match(css,/rgba\(220,235,238,0\.62\).*chat\.webp/);assert.match(css,/island-page-code[^\n]+rgba\(228,239,218,0\.62\).*code\.webp/);assert.match(css,/island-page-code \[class\*="_fpSidebarHost_"\][^\n]+code\.webp/);
+  assert.match(css,/rgba\(220,235,238,0\.62\).*chat\.webp/);assert.match(css,/island-page-code[^\n]+rgba\(228,239,218,0\.62\).*code\.webp/);assert.match(css,/island-page-code \[data-isl~="fpSidebarHost"\][^\n]+code\.webp/);
 });
 
 test('保留两类花饰、聊天与 Code 浓淡独立', () => {
@@ -138,7 +138,7 @@ test('UI 图片与预览素材均走鉴权读取，退出释放且不破坏返�
 
 test('样式按真实 Code 标记分浓淡，开关移除装饰且不改发送状态', () => {
   const css=buildPreferencesCss({...fresh(),avatars:false,garland:false,opacities:{chat:.15,code:.85}},'http://127.0.0.1/example.webp');
-  assert.ok(css.includes('.island-page-code [data-chalkboard-root="true"]::before'));assert.ok(css.includes(':not(:has([data-chalkboard-root="true"]))::before'));assert.ok(css.includes('_fpSidebarHost_'));assert.ok(css.includes(',0.15)'));assert.ok(css.includes(',0.85)'));assert.equal(css.includes('--island-petals-count'),false);assert.equal(css.includes('prefers-reduced-motion'),false);assert.ok(css.includes('_avatarRow_'));assert.ok(css.includes('_input-wrapper_'));assert.equal(css.includes('_send-btn_'),false);
+  assert.ok(css.includes('.island-page-code [data-chalkboard-root="true"]::before'));assert.ok(css.includes(':not(:has([data-chalkboard-root="true"]))::before'));assert.ok(css.includes('data-isl~="fpSidebarHost"'));assert.ok(css.includes(',0.15)'));assert.ok(css.includes(',0.85)'));assert.equal(css.includes('--island-petals-count'),false);assert.equal(css.includes('prefers-reduced-motion'),false);assert.ok(css.includes('data-isl~="avatarRow"'));assert.ok(css.includes('data-isl~="input-wrapper"'));assert.equal(css.includes('data-isl~="send-btn"'),false);
 });
 
 test('天气装饰只认四个选项，旧配置与旧窗口都不被改回默认', () => withStore((store, dir) => {
@@ -319,24 +319,24 @@ test('气泡样式开关：默认三页都开、旧布尔值迁移、按页继�
 test('关掉气泡样式时：微风岛气泡已拆到 island-bubbles.css，stripBubbleCss 能剥掉东篱下/微风岛的气泡规则；按页关只用 scopeBubbleCss 排除对应页', () => {
   const read = (f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
   const frame = read('assets/skin/island-frame.css');
-  assert.doesNotMatch(frame, /_messageUser_|_messageAssistant_|md-content\b/);
+  assert.doesNotMatch(frame, /_messageUser_|_messageAssistant_|data-isl~="message(?:User|Assistant)"|md-content\b/);
   const islandBubbles = read('assets/skin/island-bubbles.css');
-  assert.match(islandBubbles, /_messageUser_/);
-  assert.doesNotMatch(stripBubbleCss(islandBubbles), /_messageUser_|_messageAssistant_|md-content\b/);
+  assert.match(islandBubbles, /data-isl~="messageUser"/);
+  assert.doesNotMatch(stripBubbleCss(islandBubbles), /_messageUser_|_messageAssistant_|data-isl~="message(?:User|Assistant)"|md-content\b/);
   const dongli = read('assets/skin/dongli-frame.css');
-  assert.match(dongli, /_messageUser_/);
+  assert.match(dongli, /data-isl~="messageUser"/);
   const out = stripBubbleCss(dongli);
-  assert.doesNotMatch(out, /_messageUser_|_messageAssistant_|md-content\b/);
+  assert.doesNotMatch(out, /_messageUser_|_messageAssistant_|data-isl~="message(?:User|Assistant)"|md-content\b/);
   assert.ok(out.length > dongli.length * 0.85);
   assert.equal((out.match(/\{/g) || []).length, (out.match(/\}/g) || []).length);
   // 三页全开不动；只关闲聊给闲聊页（和小窗）加排除；三页全关等同 stripBubbleCss
   assert.equal(scopeBubbleCss(dongli, { chat: true, code: true, casual: true }), dongli);
   const noCasual = scopeBubbleCss(dongli, { chat: true, code: true, casual: false });
-  assert.ok(noCasual.includes('html[data-theme="dongli"]:not(.island-page-casual):not(.island-page-quickchat) [class*="_messageUser_"]'));
-  assert.ok(noCasual.includes('html[data-theme="dongli"]:not(.island-page-casual):not(.island-page-quickchat)[data-sky="rain"] [class*="_messageAssistant_"] .md-content'));
+  assert.ok(noCasual.includes('html[data-theme="dongli"]:not(.island-page-casual):not(.island-page-quickchat) [data-isl~="messageUser"]'));
+  assert.ok(noCasual.includes('html[data-theme="dongli"]:not(.island-page-casual):not(.island-page-quickchat)[data-sky="rain"] [data-isl~="messageAssistant"] .md-content'));
   assert.equal((noCasual.match(/\{/g) || []).length, (noCasual.match(/\}/g) || []).length);
   const chatOnly = scopeBubbleCss(islandBubbles, { chat: true, code: false, casual: false });
-  assert.ok(chatOnly.includes('html[data-theme="dongsen"]:not(.island-page-code):not(.island-page-casual):not(.island-page-quickchat) [class*="_messageUser_"]'));
+  assert.ok(chatOnly.includes('html[data-theme="dongsen"]:not(.island-page-code):not(.island-page-casual):not(.island-page-quickchat) [data-isl~="messageUser"]'));
   assert.ok(chatOnly.includes('html[data-theme="dongsen"]:not(.island-page-code):not(.island-page-casual):not(.island-page-quickchat).island-page-code'));
   assert.equal(scopeBubbleCss(dongli, false), stripBubbleCss(dongli));
   assert.equal(scopeBubbleCss(islandBubbles, { chat: false, code: false, casual: false }), stripBubbleCss(islandBubbles));
@@ -392,7 +392,7 @@ test('闲聊页背景与侧栏单独走 casual 变量，两个主题都认', () 
   const css = buildPreferencesCss(s, { chat: 'http://x/c.webp', code: 'http://x/k.webp', casual: 'http://x/q.webp' }, { dongli: { chat: 'http://x/dc.webp', code: 'http://x/dk.webp', casual: 'http://x/dq.webp' } });
   assert.match(css, /island-page-casual[^\n]+rgba\(220,235,238,0\.3\)[^\n]+q\.webp/);
   assert.match(css, /island-page-quickchat[^\n]+rgba\(220,235,238,0\.3\)/);
-  assert.match(css, /island-page-casual \[class\*="_fpSidebarHost_"\][^\n]+q\.webp/);
+  assert.match(css, /island-page-casual \[data-isl~="fpSidebarHost"\][^\n]+q\.webp/);
   assert.match(css, /--dl-casual-wallpaper:url\("http:\/\/x\/dq\.webp"\)/);
   assert.match(css, /--dl-casual-veil:rgba\(228,239,218,0\.5\)/);
   assert.match(css, /html\[data-theme="dongli"\]\.island-page-casual,html\[data-theme="dongli"\]\.island-page-quickchat\{--dl-wall:var\(--dl-casual-wallpaper\)/);
@@ -420,7 +420,7 @@ test('微风岛雨天把闲聊页 composer 的花带也换成雨版', async () =
     };
     const result = await routes['GET /api/css'](c);
     assert.equal(result.status, 200);
-    assert.match(result.css, /_composer_[^\n]*_toolButton_[^\n]*::before \{\s*background-image: url\("themes\/chat-floral-top-rain\.png/);
+    assert.match(result.css, /data-isl~="composer"[^\n]*data-isl~="toolButton"[^\n]*::before \{\s*background-image: url\("themes\/chat-floral-top-rain\.png/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 

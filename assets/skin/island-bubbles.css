@@ -12,7 +12,7 @@
    用 ::before 铺两层背景贴在边框上。
    气泡是作者自己那侧发出去的消息。2026-12-01 又改一次：作者说那个小尾巴看着难看，干脆去掉——
    现在两页都是干净的圆角矩形，靠边线和底色跟裸文字拉开距离，不再靠尾巴。 */
-html[data-theme="dongsen"] [class*="_messageUser_"] {
+html[data-theme="dongsen"] [data-isl~="messageUser"] {
     position: relative !important;
     background: #FCF5E6 !important;
     border: 1.5px solid #7E5735 !important;
@@ -23,7 +23,7 @@ html[data-theme="dongsen"] [class*="_messageUser_"] {
     padding: 7px 14px !important;
     min-width: 72px !important;
 }
-html[data-theme="dongsen"] [class*="_messageUser_"]::before {
+html[data-theme="dongsen"] [data-isl~="messageUser"]::before {
     content: "" !important;
     position: absolute !important;
     width: 23px !important;
@@ -34,7 +34,7 @@ html[data-theme="dongsen"] [class*="_messageUser_"]::before {
     background: var(--island-orn-leaf, url("themes/island-orn-leaf.png")) no-repeat center/contain !important;
     transform: rotate(-45deg) !important;
 }
-html[data-theme="dongsen"] [class*="_messageUser_"]::after {
+html[data-theme="dongsen"] [data-isl~="messageUser"]::after {
     content: "" !important;
     position: absolute !important;
     width: 23px !important;
@@ -46,14 +46,14 @@ html[data-theme="dongsen"] [class*="_messageUser_"]::after {
 }
 
 /* Code 页收着来：一根 1px 细线加两枚小饰物，没尾巴。工作台页面字多，装饰比聊天页还小一号。 */
-html[data-theme="dongsen"].island-page-code [class*="_messageUser_"] {
+html[data-theme="dongsen"].island-page-code [data-isl~="messageUser"] {
     border: 1px solid #B08A63 !important;
     border-radius: 15px !important;
     corner-shape: round !important;
     padding: 7px 13px !important;
     min-width: 66px !important;
 }
-html[data-theme="dongsen"].island-page-code [class*="_messageUser_"]::before {
+html[data-theme="dongsen"].island-page-code [data-isl~="messageUser"]::before {
     width: 19px !important;
     height: 19px !important;
     left: -8px !important;
@@ -61,7 +61,7 @@ html[data-theme="dongsen"].island-page-code [class*="_messageUser_"]::before {
     background: var(--island-orn-twig, url("themes/island-orn-twig.png")) no-repeat center/contain !important;
     transform: rotate(-40deg) !important;
 }
-html[data-theme="dongsen"].island-page-code [class*="_messageUser_"]::after {
+html[data-theme="dongsen"].island-page-code [data-isl~="messageUser"]::after {
     content: "" !important;
     position: absolute !important;
     width: 19px !important;

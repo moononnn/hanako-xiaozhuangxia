@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "island-atelier",
   "name": "小妆匣",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "entry": "index.js",
   "description": "小妆匣：给 Hana 的聊天页和 Code 页打扮一番的小匣子。壁纸、遮罩颜色和浓淡都能调，边框层给头像、消息气泡和输入框添上花环、花藤和天气小装饰，下雨下雪时花条会自动换装。Hana 升级后自动装回来。",
   "capabilities": [

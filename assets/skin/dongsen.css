@@ -117,8 +117,8 @@
 [data-theme="dongsen"] [data-theme="dongsen"] [data-chrome-action-id^="window-"] [data-chrome-action-id^="window-"]:is(button),
 [data-theme="dongsen"] [data-theme="dongsen"] [data-titlebar-action-island="right"] [data-titlebar-action-island="right"] > * > button,
 [data-theme="dongsen"] [data-theme="dongsen"] [data-titlebar-action-island="right"] [data-titlebar-action-island="right"] > *:is(button),
-[data-theme="dongsen"] [data-theme="dongsen"] [class*="_windowControlsIsland_"] [class*="_windowControlsIsland_"] > * > button,
-[data-theme="dongsen"] [data-theme="dongsen"] [class*="_windowControlsIsland_"] [class*="_windowControlsIsland_"] > *:is(button) {
+[data-theme="dongsen"] [data-theme="dongsen"] [data-isl~="windowControlsIsland"] [data-isl~="windowControlsIsland"] > * > button,
+[data-theme="dongsen"] [data-theme="dongsen"] [data-isl~="windowControlsIsland"] [data-isl~="windowControlsIsland"] > *:is(button) {
     width: 26px !important;
     height: 26px !important;
     min-width: 26px !important;
@@ -145,8 +145,8 @@
 [data-theme="dongsen"] [data-theme="dongsen"] [data-chrome-action-id^="window-"] [data-chrome-action-id^="window-"]:is(button):hover,
 [data-theme="dongsen"] [data-theme="dongsen"] [data-titlebar-action-island="right"] [data-titlebar-action-island="right"] > * > button:hover,
 [data-theme="dongsen"] [data-theme="dongsen"] [data-titlebar-action-island="right"] [data-titlebar-action-island="right"] > *:is(button):hover,
-[data-theme="dongsen"] [data-theme="dongsen"] [class*="_windowControlsIsland_"] [class*="_windowControlsIsland_"] > * > button:hover,
-[data-theme="dongsen"] [data-theme="dongsen"] [class*="_windowControlsIsland_"] [class*="_windowControlsIsland_"] > *:is(button):hover {
+[data-theme="dongsen"] [data-theme="dongsen"] [data-isl~="windowControlsIsland"] [data-isl~="windowControlsIsland"] > * > button:hover,
+[data-theme="dongsen"] [data-theme="dongsen"] [data-isl~="windowControlsIsland"] [data-isl~="windowControlsIsland"] > *:is(button):hover {
     background-color: rgba(94, 158, 92, 0.14) !important;
     border-color: rgba(168, 201, 143, 0.95) !important;
     color: #3B2D1E !important;
@@ -154,7 +154,7 @@
 /* 面板标题（「后台任务」「文件」那块牌子）
    2026-11-11 作者批注：深棕描边的木牌「跟整个页面不搭，有点突兀」，
    而且 PNG 会被面板宽度拉伸变形 → 改成纯 CSS 纸签。 */
-[data-theme="dongsen"] [class*="_tbTitle_"] {
+[data-theme="dongsen"] [data-isl~="tbTitle"] {
     background-image: url("themes/tag-ornament.png");
     background-repeat: no-repeat !important;
     background-position: right center !important;
@@ -169,8 +169,8 @@
 /* ── 宿主新组件体系的小方块按钮（面板标题栏那排）────────────
    2026-11-11 作者批注：「感觉跟整个页面不搭，有点突兀」。
    系统感的白底圆角方块 → 奶油纸底 + 细木边 + 墨色图标，hover 草绿淡底。 */
-[data-theme="dongsen"] [class*="_iconButton_"],
-[data-theme="dongsen"] [class*="_btn_"][class*="_variant-ghost_"] {
+[data-theme="dongsen"] [data-isl~="iconButton"],
+[data-theme="dongsen"] [data-isl~="btn"][data-isl~="variant-ghost"] {
     background-color: rgba(255, 251, 240, 0.92) !important;
     background-image: none !important;
     border: 1px solid rgba(201, 178, 145, 0.5) !important;
@@ -179,8 +179,8 @@
     box-shadow: none !important;
     color: #7C6851 !important;
 }
-[data-theme="dongsen"] [class*="_iconButton_"]:hover,
-[data-theme="dongsen"] [class*="_btn_"][class*="_variant-ghost_"]:hover {
+[data-theme="dongsen"] [data-isl~="iconButton"]:hover,
+[data-theme="dongsen"] [data-isl~="btn"][data-isl~="variant-ghost"]:hover {
     background-color: rgba(94, 158, 92, 0.12) !important;
     border-color: rgba(168, 201, 143, 0.9) !important;
     color: #4B3A28 !important;
@@ -198,20 +198,20 @@
       大小（24px ↔ 28px）、底色（纸皮 ↔ 草绿实底）、徽章浓淡（0.45 ↔ 1）+ 绿光晕。
    ③ 「不太好看」→ 输入框 22px 圆角；边框从宿主的绿抢回来（木色常态 / 樱花粉聚焦）。
    宿主给这批控件写了 !important 规则，所以这里把选择器特异性堆高（重复类名）才压得住。 */
-[data-theme="dongsen"] [class*="_input-wrapper_"][class*="_feed-pill_"] {
+[data-theme="dongsen"] [data-isl~="input-wrapper"][data-isl~="feed-pill"] {
     background-color: rgba(255, 251, 240, 0.92) !important;
     border: 1.5px solid #C9B291 !important;
     border-radius: 22px !important;
     box-shadow: 0 2px 10px rgba(75, 58, 40, 0.10) !important;
 }
-[data-theme="dongsen"] [class*="_input-wrapper_"][class*="_feed-pill_"]:focus-within {
+[data-theme="dongsen"] [data-isl~="input-wrapper"][data-isl~="feed-pill"]:focus-within {
     border-color: #F3B9CB !important;
     border-radius: 22px !important;
     box-shadow: 0 2px 10px rgba(75, 58, 40, 0.10), 0 0 0 3px rgba(243, 185, 203, 0.22) !important;
 }
 /* 闲聊左右按钮同高：独立 _send_ 容器 + circle 形态，所有状态统一 30px。
    与 island-frame.css 保持同一尺寸规则，供独立窗口的主题加载使用。 */
-html[data-theme="dongsen"] body [class*="_send_"] > button[class*="_send-btn_"][class*="_send-btn_"][class*="_send-btn_"][data-appearance="circle"]:is(:disabled, :enabled) {
+html[data-theme="dongsen"] body [data-isl~="send"] > button[data-isl~="send-btn"][data-isl~="send-btn"][data-isl~="send-btn"][data-appearance="circle"]:is(:disabled, :enabled) {
     width: 30px !important;
     height: 30px !important;
     min-width: 30px !important;
@@ -224,14 +224,14 @@ html[data-theme="dongsen"] body [class*="_send_"] > button[class*="_send-btn_"][
     align-items: center !important;
     justify-content: center !important;
 }
-html[data-theme="dongsen"] body [class*="_send_"] > button[class*="_send-btn_"][class*="_send-btn_"][class*="_send-btn_"][data-appearance="circle"]:is(:disabled, :enabled)::before {
+html[data-theme="dongsen"] body [data-isl~="send"] > button[data-isl~="send-btn"][data-isl~="send-btn"][data-isl~="send-btn"][data-appearance="circle"]:is(:disabled, :enabled)::before {
     left: 50% !important;
     top: 50% !important;
     transform: translate(-50%, -50%) !important;
 }
 
 /* ── 发送钮：正圆木珠 ─────────────────────────────────────── */
-[data-theme="dongsen"] [class*="_send-btn_"][data-appearance="circle"] {
+[data-theme="dongsen"] [data-isl~="send-btn"][data-appearance="circle"] {
     width: 28px !important;
     height: 28px !important;
     min-width: 28px !important;
@@ -248,11 +248,11 @@ html[data-theme="dongsen"] body [class*="_send_"] > button[class*="_send-btn_"][
     align-items: center !important;
     justify-content: center !important;
 }
-[data-theme="dongsen"] [class*="_send-btn_"][data-appearance="circle"] * {
+[data-theme="dongsen"] [data-isl~="send-btn"][data-appearance="circle"] * {
     color: #4B3A28 !important;
 }
 /* 徽章：奶白纸飞机 + 樱花 */
-[data-theme="dongsen"] [class*="_send-btn_"][data-appearance="circle"]::before {
+[data-theme="dongsen"] [data-isl~="send-btn"][data-appearance="circle"]::before {
     content: "" !important;
     width: 18px !important;
     height: 18px !important;
@@ -265,7 +265,7 @@ html[data-theme="dongsen"] body [class*="_send_"] > button[class*="_send-btn_"][
     pointer-events: none !important;
 }
 /* 空输入（disabled）：缩一圈 + 纸皮浅底 + 淡徽章 —— 明显退后 */
-[data-theme="dongsen"] [class*="_send-btn_"][data-appearance="circle"][class*="_send-btn_"][class*="_send-btn_"]:disabled,[data-theme="dongsen"] [class*="_send-btn_"][data-appearance="circle"][class*="_send-btn_"][class*="_send-btn_"][aria-disabled="true"] {
+[data-theme="dongsen"] [data-isl~="send-btn"][data-appearance="circle"][data-isl~="send-btn"][data-isl~="send-btn"]:disabled,[data-theme="dongsen"] [data-isl~="send-btn"][data-appearance="circle"][data-isl~="send-btn"][data-isl~="send-btn"][aria-disabled="true"] {
     width: 24px !important;
     height: 24px !important;
     min-width: 24px !important;
@@ -274,7 +274,7 @@ html[data-theme="dongsen"] body [class*="_send_"] > button[class*="_send-btn_"][
     box-shadow: none !important;
 }
 /* 有内容可发（enabled）：草绿实底 + 满血纸飞机 + 绿光晕 —— 明显跳出来 */
-[data-theme="dongsen"] [class*="_send-btn_"][data-appearance="circle"][class*="_send-btn_"][class*="_send-btn_"]:not(:disabled):not([aria-disabled="true"]) {
+[data-theme="dongsen"] [data-isl~="send-btn"][data-appearance="circle"][data-isl~="send-btn"][data-isl~="send-btn"]:not(:disabled):not([aria-disabled="true"]) {
     width: 28px !important;
     height: 28px !important;
     min-width: 28px !important;
@@ -282,14 +282,14 @@ html[data-theme="dongsen"] body [class*="_send_"] > button[class*="_send-btn_"][
     border-color: #47794A !important;
     box-shadow: 0 2px 8px rgba(94, 158, 92, 0.42) !important;
 }
-[data-theme="dongsen"] [class*="_send-btn_"][data-appearance="circle"][class*="_send-btn_"][class*="_send-btn_"]:not(:disabled):not([aria-disabled="true"])::before {
+[data-theme="dongsen"] [data-isl~="send-btn"][data-appearance="circle"][data-isl~="send-btn"][data-isl~="send-btn"]:not(:disabled):not([aria-disabled="true"])::before {
     opacity: 1 !important;
 }
-[data-theme="dongsen"] [class*="_send-btn_"][data-appearance="circle"][class*="_send-btn_"][class*="_send-btn_"]:not(:disabled):not([aria-disabled="true"]) * {
+[data-theme="dongsen"] [data-isl~="send-btn"][data-appearance="circle"][data-isl~="send-btn"][data-isl~="send-btn"]:not(:disabled):not([aria-disabled="true"]) * {
     color: #FFFBF0 !important;
 }
 /* 圆形小钮不挂那朵 26px 花簇（聊天页的长条按钮才挂） */
-[data-theme="dongsen"] [class*="_send-btn_"][data-appearance="circle"]::after {
+[data-theme="dongsen"] [data-isl~="send-btn"][data-appearance="circle"]::after {
     content: none !important;
     display: none !important;
 }
@@ -298,7 +298,7 @@ html[data-theme="dongsen"] body [class*="_send_"] > button[class*="_send-btn_"][
    换成聊天页那套：顶带平铺（120×24 → 84×17）+ 左右角饰（39×48 → 26×32），
    跟 Code 页那朵孤雏菊也区分得开。
    主题层不引用 App 目录里的素材（基准在 renderer/themes/），所以内联成 base64。 */
-[data-theme="dongsen"] body [class*="_input-wrapper_"][class*="_feed-pill_"]::before {
+[data-theme="dongsen"] body [data-isl~="input-wrapper"][data-isl~="feed-pill"]::before {
     content: "" !important;
     position: absolute;
     left: 50%;
@@ -315,7 +315,7 @@ html[data-theme="dongsen"] body [class*="_send_"] > button[class*="_send-btn_"][
     z-index: 3;
     opacity: 1 !important;
 }
-[data-theme="dongsen"] body [class*="_input-wrapper_"][class*="_feed-pill_"]::after {
+[data-theme="dongsen"] body [data-isl~="input-wrapper"][data-isl~="feed-pill"]::after {
     content: "" !important;
     position: absolute;
     left: 50%;
@@ -337,7 +337,7 @@ html[data-theme="dongsen"] body [class*="_send_"] > button[class*="_send-btn_"][
    2026-11-21：闲聊页不用宿主那套 _input-wrapper_，而是自己的 _composer_ 组件
    （内含 _toolButton_ 附件与表情小钮）。之前照 _input-wrapper_ 写的规则碰不到它。
    主题层引用不到 App 目录的图片，所以顶带内联 base64。 */
-[data-theme="dongsen"] [class*="_composer_"]:has([class*="_tool_"] > [class*="_toolButton_"])::before {
+[data-theme="dongsen"] [data-isl~="composer"]:has([data-isl~="tool"] > [data-isl~="toolButton"])::before {
     content: "" !important;
     position: absolute;
     left: 50%;

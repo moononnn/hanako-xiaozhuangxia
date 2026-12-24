@@ -95,12 +95,12 @@ html[data-theme="dongsen"] {
 /* ── 头像花环 ─────────────────────────────────────────
    头像本体（img）上画不了装饰，所以环挂在头像那一行的伪元素上，
    用绝对定位压在小花头圈外面。 */
-html[data-theme="dongsen"] [class*="_avatarRow_"],
-html[data-theme="dongsen"] [class*="_avatarRowUser_"] {
+html[data-theme="dongsen"] [data-isl~="avatarRow"],
+html[data-theme="dongsen"] [data-isl~="avatarRowUser"] {
     position: relative;
 }
 
-html[data-theme="dongsen"] [class*="_avatarRow_"]::after {
+html[data-theme="dongsen"] [data-isl~="avatarRow"]::after {
     content: "";
     position: absolute;
     left: -8px;
@@ -115,7 +115,7 @@ html[data-theme="dongsen"] [class*="_avatarRow_"]::after {
     z-index: 2;
 }
 
-html[data-theme="dongsen"] [class*="_avatarRowUser_"]::after {
+html[data-theme="dongsen"] [data-isl~="avatarRowUser"]::after {
     content: "";
     position: absolute;
     right: -8px;
@@ -131,7 +131,7 @@ html[data-theme="dongsen"] [class*="_avatarRowUser_"]::after {
 }
 
 /* ── 思考 / 工具折叠块：木牌 ───────────────────────────── */
-html[data-theme="dongsen"] [class*="_processFoldSurface_"] {
+html[data-theme="dongsen"] [data-isl~="processFoldSurface"] {
     border: 1px solid var(--island-wood-soft);
     background-color: var(--island-paper-warm);
     background-image: url("${wood}");
@@ -139,16 +139,16 @@ html[data-theme="dongsen"] [class*="_processFoldSurface_"] {
     background-repeat: repeat-x;
 }
 
-html[data-theme="dongsen"] [class*="_processFoldSummary_"] {
+html[data-theme="dongsen"] [data-isl~="processFoldSummary"] {
     color: #6B4E2E;
 }
 
 /* 折叠块左边挂一只铃铛 */
-html[data-theme="dongsen"] [class*="_processFoldTitle_"] {
+html[data-theme="dongsen"] [data-isl~="processFoldTitle"] {
     position: relative;
 }
 
-html[data-theme="dongsen"] [class*="_processFoldTitle_"]::before {
+html[data-theme="dongsen"] [data-isl~="processFoldTitle"]::before {
     content: "";
     position: absolute;
     left: -20px;
@@ -166,7 +166,7 @@ html[data-theme="dongsen"] [class*="_processFoldTitle_"]::before {
      _composer_       亲亲会那栏的输入框
      data-paper-pixel Code 页的输入框（宿主的像素纸皮）
    聊天页挂花环藤，Code 页只留一枚小叶枝。 */
-html[data-theme="dongsen"] [class*="_input-wrapper_"] {
+html[data-theme="dongsen"] [data-isl~="input-wrapper"] {
     position: relative;
     border: 1px solid var(--island-wood-soft) !important;
     border-radius: 18px;
@@ -178,7 +178,7 @@ html[data-theme="dongsen"] [class*="_input-wrapper_"] {
     transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-html[data-theme="dongsen"] [class*="_input-wrapper_"]:focus-within {
+html[data-theme="dongsen"] [data-isl~="input-wrapper"]:focus-within {
     border-color: rgba(94, 158, 92, 0.55) !important;
     box-shadow:
         0 0 0 3px rgba(94, 158, 92, 0.12),
@@ -187,7 +187,7 @@ html[data-theme="dongsen"] [class*="_input-wrapper_"]:focus-within {
 
 /* 输入框上沿：一条能平铺的叶藤铺满整条边，中间再压一段带铃铛的花环 */
 /* 藤条画在卡片外沿（伪元素），不占卡内空间，所以绝不压字 */
-html[data-theme="dongsen"] [class*="_input-wrapper_"]::after {
+html[data-theme="dongsen"] [data-isl~="input-wrapper"]::after {
     content: "";
     position: absolute;
     left: 0;
@@ -203,7 +203,7 @@ html[data-theme="dongsen"] [class*="_input-wrapper_"]::after {
 }
 
 /* 中间压一段带铃铛的花环 */
-html[data-theme="dongsen"] [class*="_input-wrapper_"]::before {
+html[data-theme="dongsen"] [data-isl~="input-wrapper"]::before {
     content: "";
     position: absolute;
     left: 50%;
@@ -220,7 +220,7 @@ html[data-theme="dongsen"] [class*="_input-wrapper_"]::before {
 }
 
 /* 发送按钮：木牌 + 挂一只小铃铛 */
-html[data-theme="dongsen"] [class*="_send-btn_"] {
+html[data-theme="dongsen"] [data-isl~="send-btn"] {
     position: relative;
     border-radius: 12px;
     border: 1px solid rgba(201, 178, 145, 0.75);
@@ -230,7 +230,7 @@ html[data-theme="dongsen"] [class*="_send-btn_"] {
     overflow: visible;
 }
 
-html[data-theme="dongsen"] [class*="_send-btn_"]::after {
+html[data-theme="dongsen"] [data-isl~="send-btn"]::after {
     content: "";
     position: absolute;
     right: -8px;
@@ -245,29 +245,29 @@ html[data-theme="dongsen"] [class*="_send-btn_"]::after {
 }
 
 /* 插话 / 停止状态换另一枚徽章：铃铛 */
-html[data-theme="dongsen"] [class*="_send-btn_"][class*="_is-streaming_"]::after {
+html[data-theme="dongsen"] [data-isl~="send-btn"][data-isl~="is-streaming"]::after {
     background-image: var(--island-badge-stop, none);
 }
 
 /* 聊天页工具钮：木牌圆底 */
-html[data-theme="dongsen"] [class*="_input-actions_"] button {
+html[data-theme="dongsen"] [data-isl~="input-actions"] button {
     border-radius: 50%;
     background-color: rgba(201, 178, 145, 0.18);
     transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
-html[data-theme="dongsen"] [class*="_input-actions_"] button:hover {
+html[data-theme="dongsen"] [data-isl~="input-actions"] button:hover {
     background-color: rgba(94, 158, 92, 0.22);
     transform: translateY(-1px);
 }
 
 /* 发送钮：草绿 + 一圈奶白内线 */
-html[data-theme="dongsen"] [class*="_send-btn_"] {
+html[data-theme="dongsen"] [data-isl~="send-btn"] {
     box-shadow: 0 0 0 2px rgba(255, 251, 240, 0.9);
 }
 
 /* 亲亲会那栏的输入框：木框 + 工具钮木牌底（不挂藤，够热闹了） */
-html[data-theme="dongsen"] [class*="_composer_"] {
+html[data-theme="dongsen"] [data-isl~="composer"] {
     border: 1px solid var(--island-wood-soft);
     border-radius: 18px;
     background-color: rgba(255, 251, 240, 0.92);
@@ -276,29 +276,29 @@ html[data-theme="dongsen"] [class*="_composer_"] {
         0 10px 24px rgba(75, 58, 40, 0.06);
 }
 
-html[data-theme="dongsen"] [class*="_composer_"]::before {
+html[data-theme="dongsen"] [data-isl~="composer"]::before {
     content: none;
 }
 
-html[data-theme="dongsen"] [class*="_toolButton_"] {
+html[data-theme="dongsen"] [data-isl~="toolButton"] {
     border-radius: 50%;
     background-color: rgba(201, 178, 145, 0.20);
     transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
-html[data-theme="dongsen"] [class*="_toolButton_"]:hover {
+html[data-theme="dongsen"] [data-isl~="toolButton"]:hover {
     background-color: rgba(94, 158, 92, 0.22);
     transform: translateY(-1px);
 }
 
-html[data-theme="dongsen"] [class*="_composer_"] [data-appearance="circle"] {
+html[data-theme="dongsen"] [data-isl~="composer"] [data-appearance="circle"] {
     background: linear-gradient(180deg, #6FAE5F, #5E9E5C);
     box-shadow:
         0 0 0 2px rgba(255, 251, 240, 0.92),
         0 4px 10px rgba(75, 58, 40, 0.18);
 }
 
-html[data-theme="dongsen"] [class*="_hint_"] {
+html[data-theme="dongsen"] [data-isl~="hint"] {
     color: #8C7860;
 }
 /* ── Code 页：同主题，但要克制 ─────────────────────────
@@ -306,7 +306,7 @@ html[data-theme="dongsen"] [class*="_hint_"] {
    把所有圆角归零、走像素纸皮。
    注意：data-paper-pixel 聊天页的输入框也有，不能拿它当区分标志，
    得用卡片实例来分，否则聊天页会被这套规则盖掉。 */
-html[data-theme="dongsen"] [class*="_workspaceCardTabPanel_"] [class*="_input-wrapper_"] {
+html[data-theme="dongsen"] [data-isl~="workspaceCardTabPanel"] [data-isl~="input-wrapper"] {
     border-radius: 0 !important;
     border-color: transparent !important;
     box-shadow: var(--paper-pixel-offset) var(--paper-pixel-offset) 0 0 var(--paper-pixel-shadow-rest) !important;
@@ -315,7 +315,7 @@ html[data-theme="dongsen"] [class*="_workspaceCardTabPanel_"] [class*="_input-wr
 }
 
 /* 左上角一枚小叶枝，别的一概不加 */
-html[data-theme="dongsen"] [class*="_workspaceCardTabPanel_"] [class*="_input-wrapper_"]::before {
+html[data-theme="dongsen"] [data-isl~="workspaceCardTabPanel"] [data-isl~="input-wrapper"]::before {
     content: "";
     position: absolute;
     left: 10px;
@@ -331,28 +331,28 @@ html[data-theme="dongsen"] [class*="_workspaceCardTabPanel_"] [class*="_input-wr
 }
 
 /* Code 页不要那条长藤 */
-html[data-theme="dongsen"] [class*="_workspaceCardTabPanel_"] [class*="_input-wrapper_"]::after {
+html[data-theme="dongsen"] [data-isl~="workspaceCardTabPanel"] [data-isl~="input-wrapper"]::after {
     content: none !important;
 }
 
 /* Code 页工具钮不套木牌底 */
-html[data-theme="dongsen"] [class*="_workspaceCardTabPanel_"] [class*="_input-actions_"] button {
+html[data-theme="dongsen"] [data-isl~="workspaceCardTabPanel"] [data-isl~="input-actions"] button {
     background-color: transparent;
 }
 
-html[data-theme="dongsen"] [class*="_workspaceCardTabPanel_"] [class*="_input-actions_"] button:hover {
+html[data-theme="dongsen"] [data-isl~="workspaceCardTabPanel"] [data-isl~="input-actions"] button:hover {
     background-color: rgba(94, 158, 92, 0.16);
 }
 
 /* Code 页的思考块不做木纹，保持干净 */
-html[data-theme="dongsen"] [class*="_workspaceCardTabPanel_"] [class*="_processFoldSurface_"] {
+html[data-theme="dongsen"] [data-isl~="workspaceCardTabPanel"] [data-isl~="processFoldSurface"] {
     background-image: none !important;
     background-color: rgba(243, 231, 208, 0.7);
 }
 /* ── 侧栏右缘：一条木纹 ───────────────────────────────── */
-/* [class*="_sidebar_"] 只命中 _sidebar_xxxx，
+/* [data-isl~="sidebar"] 只命中 _sidebar_xxxx，
    不会误伤 _sidebarScroll_ / _sidebarSearch_（后面跟的是字母不是下划线）。 */
-html[data-theme="dongsen"] [class*="_sidebar_"] {
+html[data-theme="dongsen"] [data-isl~="sidebar"] {
     border-right: 1px solid var(--island-wood-soft);
     background-image: repeating-linear-gradient(
         90deg,

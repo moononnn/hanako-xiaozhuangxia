@@ -62,8 +62,21 @@
     }).catch(unavailable);
   }
 
+  /* 2026-12-24：index.html 里那份静态 themes/island-frame.css 和 /api/css 动态发的 island-frame.css
+     是同一份内容，叠在一起每条规则都要算两遍。皮肤生效时把静态那份停掉（动态那份一样）。 */
+  function muteStaticFrameLink() {
+    try {
+      var links = document.querySelectorAll('link[rel="stylesheet"]');
+      for (var i = 0; i < links.length; i += 1) {
+        var href = links[i].getAttribute('href') || '';
+        if (/themes\/island-frame\.css(\?|$)/.test(href)) links[i].disabled = true;
+      }
+    } catch (e) { /* 停不掉也不碍事 */ }
+  }
+
   function apply(text) {
     var el = document.getElementById(STYLE_ID);
+    if (text) muteStaticFrameLink();
     if (!text) {
       /* 主题切走：把自己的样式清空，页面上一点痕迹都不留 */
       if (el && el.textContent) el.textContent = '';
@@ -81,6 +94,100 @@
   function recordDiagnostic(text, isError) {
     frameEvents.push({ at: Date.now(), level: isError ? 'error' : 'info', message: text });
     if (frameEvents.length > 20) frameEvents.shift();
+  }
+
+  /* 2026-12-23：把三处挂在 body 上的 :has(...) 判断搬到这里来。
+     原来是 CSS 里写 body:has([class*="_plugin-banner-strip_"]) 这类条件；
+     :has 安在 body 上时，聊天每进来一个字，样式都要按「整页里还有没有这个东西」
+     重新算一遍（和小妆匣的卡顿对得上）。现在改成这里看一眼，把结果写成 body
+     上的 class，CSS 只认 class，画面跟原来一样。 */
+  var MARKER_SELECTORS = [
+    ['island-has-sidebar', '[class*="_fpSidebarHost_"]'],
+    ['island-has-feed-corner', '[data-feed-corner-root]'],
+    ['island-has-banner', '[class*="_plugin-banner-strip_"]']
+  ];
+  var markerSyncQueued = false;
+  function syncMarkers() {
+    markerSyncQueued = false;
+    var body = document.body;
+    if (!body) return;
+    for (var i = 0; i < MARKER_SELECTORS.length; i += 1) {
+      var exists = false;
+      try { exists = !!document.querySelector(MARKER_SELECTORS[i][1]); } catch (e) { exists = false; }
+      var isOn = body.classList.contains(MARKER_SELECTORS[i][0]);
+      if (exists && !isOn) body.classList.add(MARKER_SELECTORS[i][0]);
+      else if (!exists && isOn) body.classList.remove(MARKER_SELECTORS[i][0]);
+    }
+  }
+  function queueMarkerSync() {
+    if (markerSyncQueued) return;
+    markerSyncQueued = true;
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(syncMarkers);
+    else setTimeout(syncMarkers, 16);
+  }
+  /* 2026-12-24：CSS Module 的类名每版都带哈希（_messageRow_ab12c_），原来 CSS 用 [class*="_messageRow_"]
+     这种类名片段模糊匹配去找元素。实测这类规则让聊天吐字时的长帧多了一个数量级（页面里 500 多条）：
+     类名一有变动，浏览器就得拿这些模糊规则重扫整页。现在改成：这里给命中的元素挂 data-isl="messageRow"，
+     CSS 改用 [data-isl~="messageRow"] 精确匹配——命中的还是同一批元素，长什么样不变。
+     记号列表 ISL_TOKENS 必须和 CSS 里用到的 data-isl~ 记号保持一致。 */
+  var ISL_TOKENS = {};
+  (function () {
+    var list = ["agent-cards","agent-cards-expanded","agentActivityAvatar","agentActivityAvatarImg","agentActivityDetails","agentActivityHeader","agentActivityItem","agentActivityRow","agentBadge","agentBadgeAvatar","agentBadgeIdentity","agentBadgeName","agentTabsShell","attachmentRow","avatar","avatarName","avatarRow","avatarRowUser","btn","button","callActionCircle","callActionFace","callShadowDisc","categoryTabs","chalkboardPageDotPill","channelInputBox","chatTitleBar","chatTitleStack","chatTitleStatus","chatTitleText","codeWelcomeTitle","composer","composerBar","context-ring","cornerAgentBottom","cornerAgentTop","cwdBtn","feed-pill","feedEntryPill","foldMessage","fpPrimaryAgentAvatarRing","fpPrimaryAgentName","fpPrimaryAgentRow","fpPrimaryAgentWordmarkButton","fpSidebarHost","fpUserBar","fpUserIconBtn","hint","iconButton","input-actions","input-bottom-bar","input-box","input-wrapper","is-steer","is-streaming","l1Tabs","mainPillGroup","mediaOutputStrip","messageAssistant","messageUser","messages","micButton","model-pill","nav","plugin-banner-strip","plugin-banner-strip-button","plugin-banner-strip-close","plugin-banner-strip-name","plugin-banner-strip-text","primary","processFoldSummary","processFoldSurface","processFoldTitle","rowProgress","rowThinking","scrollToBottomFab","scrollport","sdbBtn","sectionTitle","selectorTrigger","send","send-btn","sessionItem","sessionItemActive","sessionItemMeta","sessionItemTitle","sessionSearchBox","sessionSearchInput","sessionSectionTitle","sessionSectionTitleMain","sidebar","subagentPreviewTranscript","subagentResourceCard","submitButton","summary","summaryLead","surface","tab","tabList","tbTitle","textarea","theme-card","thinkingBlock","tickerLine","tileTopBtn","timelineList","tool","toolButton","toolGroup","toolName","toolTag","tools","track","variant-ghost","windowControlsIsland","workspaceCardSurface","workspaceCardTabPanel"];
+    for (var i = 0; i < list.length; i += 1) ISL_TOKENS[list[i]] = 1;
+  })();
+  function islTokensOf(el) {
+    var cls = el.getAttribute && el.getAttribute('class');
+    if (!cls || cls.indexOf('_') < 0) return '';
+    var parts = cls.split(/\s+/);
+    var out = '';
+    for (var i = 0; i < parts.length; i += 1) {
+      var seg = parts[i].split('_');
+      for (var k = 1; k < seg.length - 1; k += 1) {
+        var tok = seg[k];
+        if (ISL_TOKENS[tok] && (' ' + out + ' ').indexOf(' ' + tok + ' ') < 0) out += (out ? ' ' : '') + tok;
+      }
+    }
+    return out;
+  }
+  function tagIsl(el) {
+    if (!el || el.nodeType !== 1) return;
+    var want = islTokensOf(el);
+    if (want && el.getAttribute('data-isl') !== want) el.setAttribute('data-isl', want);
+  }
+  function tagIslTree(root) {
+    if (!root) return;
+    if (root.nodeType === 1) tagIsl(root);
+    if (!root.querySelectorAll) return;
+    var all = root.querySelectorAll('*');
+    for (var i = 0; i < all.length; i += 1) tagIsl(all[i]);
+  }
+  function watchIslMutations(records) {
+    for (var i = 0; i < records.length; i += 1) {
+      var r = records[i];
+      if (r.type === 'attributes') tagIsl(r.target);
+      else if (r.addedNodes) {
+        for (var k = 0; k < r.addedNodes.length; k += 1) {
+          var node = r.addedNodes[k];
+          if (node.nodeType === 1) tagIslTree(node);
+        }
+      }
+    }
+  }
+
+  var welcomeTick = null; /* boot 里填：DOM 一变就校一次欢迎页头像装饰，不等 2 秒心跳 */
+
+  function watchMarkers() {
+    syncMarkers();
+    tagIslTree(document.body);
+    try {
+      new MutationObserver(function (records) {
+        watchIslMutations(records);
+        if (welcomeTick) welcomeTick(records);
+        queueMarkerSync();
+      }).observe(document.body, {
+        childList: true, subtree: true, attributes: true, attributeFilter: ['class']
+      });
+    } catch (e) { /* 老内核没有也行 */ }
   }
 
   function boot() {
@@ -221,7 +328,9 @@
       var cssPath = '/api/apps/island-atelier/routes/api/css';
       var p = refreshAuth().then(function (ready) {
         if (!ready) return null;
-        return apiGet(cssPath + '?token=' + encodeURIComponent(AUTH.token || ''));
+        /* 2026-12-24：带上当前主题，服务端把这套主题用不到的（另一套主题的）规则滤掉。 */
+        var curTheme = document.documentElement.getAttribute('data-theme') || '';
+        return apiGet(cssPath + '?token=' + encodeURIComponent(AUTH.token || '') + '&theme=' + encodeURIComponent(curTheme));
       });
       if (!p || !p.then) return;
       p.then(function (r) { return r && r.ok ? r.text() : null; })
@@ -291,10 +400,17 @@
       skyKind = '';
     }
 
+    /* 2026-12-23：同一轮心跳里 markSky / ensureSkyDecor / ensureSkyUmbrella / ensureDongliRain
+       都要读同一个变量，500ms 内复用一次 getComputedStyle 的结果，不再重复算样式。 */
+    var skyMemoAt = 0, skyMemoValue = '';
     function skyState() {
+      var now = Date.now();
+      if (skyMemoAt && now - skyMemoAt < 500) return skyMemoValue;
       try {
-        return (getComputedStyle(document.documentElement).getPropertyValue('--island-sky') || '').trim();
-      } catch (e) { return ''; }
+        skyMemoValue = (getComputedStyle(document.documentElement).getPropertyValue('--island-sky') || '').trim();
+      } catch (e) { skyMemoValue = ''; }
+      skyMemoAt = now;
+      return skyMemoValue;
     }
 
     /* 输入框那个元素可能只是内层小盒（实测宽只有两百多），露珠铺不开。
@@ -560,8 +676,39 @@
       dlWelcomeDeco = null;
     }
 
+    /* 2026-12-24：装饰原来只在 2 秒心跳里校一次——切去对话/闲聊页时大头像没了，装饰还挂着，
+       要等下一个心跳才收。这里在 DOM 变动时马上校：头像没了立刻收；新头像冒出来下一帧立刻挂。 */
+    welcomeTick = function (records) {
+      if (!isTarget() || document.hidden) return;
+      if (dlWelcomeDeco) {
+        /* 和大头像心跳里同一套判法：头像没了、或被隐藏（尺寸归零）就把装饰收掉 */
+        var cur = document.querySelector('img[class*="_welcomeAvatar_"]');
+        if (!cur) { dropWelcomeDeco(); return; }
+        var rr = cur.getBoundingClientRect();
+        if (!rr || rr.width < 10 || rr.height < 10) dropWelcomeDeco();
+        return;
+      }
+      for (var i = 0; i < records.length; i += 1) {
+        var added = records[i].addedNodes;
+        if (!added) continue;
+        for (var k = 0; k < added.length; k += 1) {
+          var n = added[k];
+          if (n.nodeType !== 1) continue;
+          if ((n.tagName === 'IMG' && (n.getAttribute('class') || '').indexOf('_welcomeAvatar_') >= 0) ||
+              (n.querySelector && n.querySelector('img[class*="_welcomeAvatar_"]'))) {
+            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(function () { ensureWelcomeDeco(); });
+            else ensureWelcomeDeco();
+            return;
+          }
+        }
+      }
+    };
+
     function ensureWelcomeDeco() {
       if (document.hidden) return;
+      /* 2026-12-23：不在首页（没有大头像）时不用读计算样式，直接收干净。 */
+      var img = document.querySelector('img[class*="_welcomeAvatar_"]');
+      if (!img) { dropWelcomeDeco(); return; }
       var root = document.documentElement;
       var themeName = root.getAttribute('data-theme');
       var mode = '';
@@ -572,8 +719,7 @@
       var okDl = themeName === 'dongli' && (mode === 'hat' || mode === 'badge' || mode === 'basket');
       var okSen = themeName === 'dongsen' && (mode === 'crown' || mode === 'shell');
       if (!okDl && !okSen) { dropWelcomeDeco(); return; }
-      var img = document.querySelector('img[class*="_welcomeAvatar_"]');
-      var r = img ? img.getBoundingClientRect() : null;
+      var r = img.getBoundingClientRect();
       if (!r || r.width < 10 || r.height < 10) { dropWelcomeDeco(); return; }
       if (!dlWelcomeDeco) {
         dlWelcomeDeco = document.createElement('span');
@@ -650,6 +796,7 @@
     }
 
     function restoreBeadButtons() {
+      if (!beadSaved.length) return;
       for (var i = 0; i < beadSaved.length; i += 1) {
         var el = beadSaved[i];
         var saved = el.__islandBeadSaved || {};
@@ -792,6 +939,8 @@
       });
     } catch (e) { /* 老内核没有也行 */ }
 
+    watchMarkers();
+
     setTimeout(function () {
       lastTheme = document.documentElement.getAttribute('data-theme');
       markCurrentPage(); pollCss(); reportDom(); ensureSkyDecor(); ensureSkyUmbrella(); polishBeadButtons(); markSky(); ensureDongliRain(); ensureWelcomeDeco(); syncDongliBannerLift();
@@ -799,19 +948,38 @@
     /* 2026-11-09：原来 CSS 每 4 秒拉一次、探针每 15 秒全量扫一次 DOM，
        作者反馈 Hana 发卡。频率降下来：10 秒 / 45 秒。
        改 CSS 不再是「4 秒后生效」，而是「10 秒内生效」，但换来安静。 */
-    setInterval(pollCss, 10000);
-    setInterval(reportDom, 45000);
-    setInterval(ensureSkyDecor, 3000);
-    setInterval(ensureSkyUmbrella, 3000);
-    setInterval(polishBeadButtons, 3000);
-    setInterval(markCurrentPage, 2000);
-    setInterval(markSky, 3000);
-    setInterval(ensureDongliRain, 3000);
-    setInterval(ensureWelcomeDeco, 1500);
-    setInterval(syncDongliBannerLift, 1000);
+    /* 2026-12-23：十个定时器合并成一个 1 秒心跳。
+       原来天空/天气相关的四件各 3 秒各读一次计算样式，等同把同一件事做四遍；
+       这里合成一拍，频率按原节奏对齐（欢迎页头像 1.5→2 秒），外观不变。 */
+    var frameTick = 0;
+    setInterval(function () {
+      frameTick += 1;
+      syncDongliBannerLift();
+      if (frameTick % 2 === 0) {
+        markCurrentPage();
+        ensureWelcomeDeco();
+      }
+      if (frameTick % 3 === 0) {
+        markSky();
+        ensureSkyDecor();
+        ensureSkyUmbrella();
+        ensureDongliRain();
+        polishBeadButtons();
+      }
+      if (frameTick % 10 === 0) pollCss();
+      if (frameTick % 45 === 0) reportDom();
+    }, 1000);
     window.addEventListener('resize', ensureWelcomeDeco);
     window.addEventListener('resize', syncDongliBannerLift);
-    window.addEventListener('scroll', ensureWelcomeDeco, true);
+    /* 2026-12-23：滚动事件原来每个都跑一遍 ensureWelcomeDeco；改成 80ms 内只跑一次。 */
+    var welcomeScrollTimer = 0;
+    window.addEventListener('scroll', function () {
+      if (welcomeScrollTimer) return;
+      welcomeScrollTimer = setTimeout(function () {
+        welcomeScrollTimer = 0;
+        ensureWelcomeDeco();
+      }, 80);
+    }, true);
 
     // 备用通道：小妆匣卡片整页开着时，它会把最新 CSS 推过来
     /* 小妆匣设置页点「应用」时还要让 Hana 换主题（2026-12-20）：

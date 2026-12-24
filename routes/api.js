@@ -19,6 +19,68 @@ async function readJsonBody(c) {
   return JSON.parse(text);
 }
 
+/* 2026-12-24：只给当前主题发它自己的规则。dongli 和 dongsen 两套选择器各挂在各的
+   html[data-theme="..."] 下，另一套在当前主题下永远匹配不上，留在页面上只是每次样式重算
+   都要多过一遍（两套约 175/167 条）。页面皮肤脚本每 10 秒拉 CSS 时带上 ?theme=。
+   没带 theme 或值不认识时原样返回，设置页预览照旧拿到全量。 */
+function stripOtherThemeCss(css, theme) {
+  if (theme !== 'dongli' && theme !== 'dongsen') return css;
+  const other = theme === 'dongli' ? 'dongsen' : 'dongli';
+  const dropMark = 'data-theme="' + other + '"';
+  const keepMark = 'data-theme="' + theme + '"';
+  const n = css.length;
+  let i = 0, out = '';
+  while (i < n) {
+    if (css.startsWith('/*', i)) {
+      const end = css.indexOf('*/', i + 2);
+      const stop = end < 0 ? n : end + 2;
+      out += css.slice(i, stop);
+      i = stop;
+      continue;
+    }
+    let j = i;
+    while (j < n && css[j] !== '{' && css[j] !== '}') {
+      if (css.startsWith('/*', j)) {
+        const end = css.indexOf('*/', j + 2);
+        j = end < 0 ? n : end + 2;
+        continue;
+      }
+      j++;
+    }
+    if (j >= n) { out += css.slice(i); break; }
+    const prelude = css.slice(i, j);
+    if (css[j] === '}') { out += prelude + '}'; i = j + 1; continue; }
+    let depth = 1, k = j + 1;
+    while (k < n && depth > 0) {
+      if (css.startsWith('/*', k)) {
+        const end = css.indexOf('*/', k + 2);
+        k = end < 0 ? n : end + 2;
+        continue;
+      }
+      const ch = css[k];
+      if (ch === '{') depth++;
+      else if (ch === '}') depth--;
+      k++;
+    }
+    const body = css.slice(j + 1, k - 1);
+    const trimmed = prelude.trim();
+    if (trimmed.startsWith('@')) {
+      if (/^@(?:media|supports|layer|container)\b/i.test(trimmed)) {
+        out += prelude + '{' + stripOtherThemeCss(body, theme) + '}';
+      } else {
+        out += prelude + '{' + body + '}';
+      }
+    } else if (trimmed.includes(dropMark) && !trimmed.includes(keepMark)) {
+      const comments = prelude.match(/\/\*[\s\S]*?\*\//g);
+      if (comments) out += comments.join('\n') + '\n';
+    } else {
+      out += prelude + '{' + body + '}';
+    }
+    i = k;
+  }
+  return out;
+}
+
 export default function register(app, ctx) {
   const hanaHome = resolveHanaHome(ctx?.dataDir);
   const preferences = createPreferencesStore(ctx.dataDir, { builtinDir: path.join(APP_ROOT, 'ui', 'assets', 'wallpapers') });
@@ -144,13 +206,13 @@ export default function register(app, ctx) {
     let css = '\n/* 天气：' + (sky === 'snow' ? '下雪' : '下雨') + ' */\n'
       + 'html[data-theme="dongsen"], html[data-theme="dongli"] { --island-sky: ' + sky + '; }\n'
       // 主窗口聊天页靠侧栏区分，闲聊小窗没有侧栏，用 island-frame.js 打的标记补一条。
-      + 'html[data-theme="dongsen"]:not(.island-page-code) body:has([class*="_fpSidebarHost_"]) [class*="_input-wrapper_"]::before,\n'
-      + 'html[data-theme="dongsen"].island-page-quickchat [class*="_input-wrapper_"]::before {\n'
+      + 'html[data-theme="dongsen"]:not(.island-page-code) body:has([data-isl~="fpSidebarHost"]) [data-isl~="input-wrapper"]::before,\n'
+      + 'html[data-theme="dongsen"].island-page-quickchat [data-isl~="input-wrapper"]::before {\n'
       + '    background-image: url("themes/' + file + stamp + '"), url("' + file + stamp + '") !important;\n'
       + '}\n'
       // 闲聊页（侧栏「闲聊」那个页面）：它的 composer 是 `_composer_`，雪天已经换成覆雪版；
       // 雨天之前没接上，这里补一条，花带与聊天页同族、按它自己的 96×19 平铺尺寸。
-      + 'html[data-theme="dongsen"] [class*="_composer_"]:has([class*="_tool_"] > [class*="_toolButton_"])::before {\n'
+      + 'html[data-theme="dongsen"] [data-isl~="composer"]:has([data-isl~="tool"] > [data-isl~="toolButton"])::before {\n'
       + '    background-image: url("themes/' + file + stamp + '"), url("' + file + stamp + '") !important;\n'
       + '}\n';
     /* 聊天页两侧垂下来的花串（::after）。
@@ -162,8 +224,8 @@ export default function register(app, ctx) {
        四边做 alpha 渐隐，贴边那侧不会露刀口。雪天那套还没做，暂时继续用滤镜。 */
     if (sky === 'rain') {
       css += '/* 雨天：两侧垂花换成同一套素材（与顶带同源生成） */\n'
-        + 'html[data-theme="dongsen"]:not(.island-page-code) body:has([class*="_fpSidebarHost_"]) [class*="_input-wrapper_"]::after,\n'
-        + 'html[data-theme="dongsen"].island-page-quickchat [class*="_input-wrapper_"]::after {\n'
+        + 'html[data-theme="dongsen"]:not(.island-page-code) body:has([data-isl~="fpSidebarHost"]) [data-isl~="input-wrapper"]::after,\n'
+        + 'html[data-theme="dongsen"].island-page-quickchat [data-isl~="input-wrapper"]::after {\n'
         + '    background-image: url("themes/chat-floral-left-rain.png?island-set=3"), url("chat-floral-left-rain.png?island-set=3"),\n'
         + '        url("themes/chat-floral-right-rain.png?island-set=3"), url("chat-floral-right-rain.png?island-set=3") !important;\n'
         // 2026-12-07：素材改成 78x96（与 soft 同比例 39:48 的二倍图），尺寸必须写成 39px 48px。
@@ -175,14 +237,14 @@ export default function register(app, ctx) {
         + '}\n';
     } else {
       css += '/* 雪天：两侧垂花仍用原花条素材，靠滤镜压冷（聊天页原本就是这么做的，没动）*/\n'
-        + 'html[data-theme="dongsen"]:not(.island-page-code) body:has([class*="_fpSidebarHost_"]) [class*="_input-wrapper_"]::after,\n'
-        + 'html[data-theme="dongsen"].island-page-quickchat [class*="_input-wrapper_"]::after {\n'
+        + 'html[data-theme="dongsen"]:not(.island-page-code) body:has([data-isl~="fpSidebarHost"]) [data-isl~="input-wrapper"]::after,\n'
+        + 'html[data-theme="dongsen"].island-page-quickchat [data-isl~="input-wrapper"]::after {\n'
         + '    filter: saturate(.62) brightness(1.06) hue-rotate(6deg) !important;\n'
         + '}\n'
         /* 2026-12-08 的 _composer_ 规则命中的是闲聊小窗那套 composer（_composer_ 里带 _tool_ > _toolButton_），
            Code 页输入框走的是 _input-wrapper_，那条规则一直没落到 Code 页上。留着它给闲聊窗用。 */
         + '/* 雪天：闲聊窗那条 19px 细花条换成覆雪版 */\n'
-        + 'html[data-theme="dongsen"] [class*="_composer_"]:has([class*="_tool_"] > [class*="_toolButton_"])::before {\n'
+        + 'html[data-theme="dongsen"] [data-isl~="composer"]:has([data-isl~="tool"] > [data-isl~="toolButton"])::before {\n'
         + '    background-image: url("themes/chat-floral-top-snow-code.png?island-set=14"), url("chat-floral-top-snow-code.png?island-set=14") !important;\n'
         + '    background-size: 96px 19px !important;\n'
         + '    background-position: center top !important;\n'
@@ -193,8 +255,8 @@ export default function register(app, ctx) {
            选择器跟基础规则同一套：Code 卡片本身 + .island-page-code 两种命中都兜住；整层换图，
            原来那三层雏菊背景一并不用（新图里已经带花）。 */
         + '/* 雪天：Code 页简约细藤换成覆雪版 */\n'
-        + 'html[data-theme="dongsen"] [data-card-instance-id="card:code-chat"] [class*="_input-wrapper_"][class*="_input-wrapper_"]::before,\n'
-        + 'html[data-theme="dongsen"].island-page-code body [class*="_input-wrapper_"][class*="_input-wrapper_"]::before {\n'
+        + 'html[data-theme="dongsen"] [data-card-instance-id="card:code-chat"] [data-isl~="input-wrapper"][data-isl~="input-wrapper"]::before,\n'
+        + 'html[data-theme="dongsen"].island-page-code body [data-isl~="input-wrapper"][data-isl~="input-wrapper"]::before {\n'
         + '    background-image: url("themes/code-garland-snow.png?island-set=15"), url("code-garland-snow.png?island-set=15") !important;\n'
         + '    background-size: 100% 21px, 100% 21px !important;\n'
         + '    background-position: center, center !important;\n'
@@ -207,7 +269,7 @@ export default function register(app, ctx) {
        花条宽 min(600px, 100%-24px) 且居中，伞的中心 = 中线 + 花条半宽 - 38px。 */
     if (sky === 'rain') {
       css += '/* Code 页：小雨伞坐在花条右边那段藤上，和花同一量级 */\n'
-        + 'html[data-theme="dongsen"].island-page-code body [class*="_input-wrapper_"][class*="_input-wrapper_"]::after {\n'
+        + 'html[data-theme="dongsen"].island-page-code body [data-isl~="input-wrapper"][data-isl~="input-wrapper"]::after {\n'
         + '    content: "" !important;\n'
         + '    position: absolute;\n'
         + '    left: 50%;\n'
@@ -303,6 +365,10 @@ export default function register(app, ctx) {
       css += 'html[data-theme="dongsen"] { --island-welcome-deco: ' + welcomeDongsen + '; }\n';
       // 气泡样式按页开关：关掉的页把纸卡/装饰/调色规则整块排除，其余页照常；三页全关时等于整块剥掉。
       css = scopeBubbleCss(css, bubbles);
+      // 2026-12-24：按页面当前主题发 CSS（?theme=dongli/dongsen），另一套主题的规则不占页面。
+      let reqTheme = '';
+      try { reqTheme = new URL(c.req.url || '/', 'http://localhost').searchParams.get('theme') || ''; } catch { /* 忽略 */ }
+      css = stripOtherThemeCss(css, reqTheme);
       return c.body(css, 200, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'no-store' });
     } catch (error) {
       return c.json({ ok: false, error: error.message }, 500);
